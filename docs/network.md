@@ -694,6 +694,7 @@ Other documents describe these parts of the network:
   HTTP and FTP, and HTTPS through a proxy
 - [`tinyirc`](../usr/src/local/tinyirc/README.286), an IRC client
 - [`ssh`](../usr/src/local/dropbear/README.286), an SSH client
+  and server
 - [`rn`](../usr/src/new/rn/README.286), which reads news from an NNTP
   server, and [`nntpd`](../usr/src/new/nntp/README.286), which serves
   news

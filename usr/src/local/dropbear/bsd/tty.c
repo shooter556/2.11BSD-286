@@ -33,6 +33,11 @@ tcgetattr(int fd, struct termios *t)
 	t->c_cc[VSTART] = tc.t_startc;
 	t->c_cc[VSTOP] = tc.t_stopc;
 	t->c_cc[VSUSP] = lt.t_suspc;
+	t->c_cc[VDSUSP] = lt.t_dsuspc;
+	t->c_cc[VREPRINT] = lt.t_rprntc;
+	t->c_cc[VFLUSH] = lt.t_flushc;
+	t->c_cc[VWERASE] = lt.t_werasc;
+	t->c_cc[VLNEXT] = lt.t_lnextc;
 	t->c_cc[VMIN] = 1;
 	t->c_cc[VTIME] = 0;
 	return (0);

@@ -1,0 +1,124 @@
+.TH DROPBEAR 8 "December 30, 2026"
+.UC 7
+.SH NAME
+dropbear \- let other machines log in to this one with SSH
+.SH SYNOPSIS
+.B dropbear
+[
+.I options
+]
+.SH DESCRIPTION
+.I Dropbear
+is the server for
+.IR ssh (1).
+It logs a user in, or runs a command, over a connection that others on
+the network can neither read nor change.
+The user gives a password, or has a key that is listed in
+.I .ssh/authorized_keys
+in the home directory.
+.PP
+.IR Inetd (8)
+starts it for each connection, if this line is in
+.IR /etc/inetd.conf ,
+.PP
+.nf
+ssh stream tcp nowait root /usr/libexec/tcpd /usr/local/dropbear \-iRg
+.fi
+.PP
+and this one is in
+.IR /etc/services :
+.PP
+.nf
+ssh             22/tcp
+.fi
+.PP
+Without
+.B \-i
+it goes into the background and waits for connections itself.
+.PP
+The machine has a key of its own, by which others know it again.
+With
+.BR \-R ,
+.I dropbear
+makes the key when it is first needed.
+.PP
+.I Dropbear
+refuses the users that
+.IR login (1)
+refuses: one whose password or account has expired, and anyone but root
+while
+.I /etc/nologin
+exists.
+A user's shell must be in
+.IR /etc/shells .
+Unlike
+.IR login ,
+it does not ask
+.I /etc/ttys
+where root may log in.
+.SH OPTIONS
+.TP
+.B \-i
+Serve the connection on the standard input, for
+.IR inetd .
+.TP
+.B \-R
+Make the machine's key if there is none.
+.TP
+.B \-g
+Take no password for root, only a key.
+.TP
+.B \-w
+Do not let root in at all.
+.TP
+.B \-s
+Take no passwords, only keys.
+.TP
+.BI \-G " group"
+Let in only the members of
+.IR group .
+.TP
+.BI \-p " \fR[\fPaddress\fB:\fP\fR]\fPport"
+Wait for connections here, in place of port 22.
+.TP
+.BI \-r " file"
+The file of the machine's key.
+.TP
+.B \-F
+Stay in the foreground.
+.TP
+.B \-E
+Write messages to the standard error, not to the system log.
+.TP
+.B \-m
+Do not show
+.IR /etc/motd .
+.TP
+.BI \-I " seconds"
+End a connection that has been idle for so long.
+.TP
+.B \-h
+List all the options.
+.SH FILES
+.nf
+/etc/dropbear_host_key	the machine's key
+~/.ssh/authorized_keys	the keys that may log in as this user
+/etc/motd		shown after a login, unless ~/.hushlogin exists
+.fi
+.SH "SEE ALSO"
+dbclient(1), dropbearkey(1), login(1), inetd(8)
+.SH AUTHOR
+Matt Johnston.
+.SH BUGS
+Like
+.IR login ,
+it looks at no more than the first eight characters of a password.
+.PP
+There is no
+.IR sftp ,
+which newer versions of
+.I scp
+use to copy files.
+Copy one with
+.I "ssh host 'cat > file' < file"
+instead.

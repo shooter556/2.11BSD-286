@@ -47,8 +47,10 @@ static void send_msg_ext_info(void);
  * are carried out by send_msg_kexdh_reply(). recv_msg_kexdh_init() calls
  * that function, then brings the new keys into use */
 void recv_msg_kexdh_init() {
-	DEF_MP_INT(dh_e);
+	mp_int dh_e;
 	buffer *q_c = NULL;
+
+	memset(&dh_e, 0, sizeof(dh_e));
 
 	TRACE(("enter recv_msg_kexdh_init"))
 	if (!ses.kexstate.recvkexinit) {

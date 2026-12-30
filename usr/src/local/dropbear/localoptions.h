@@ -24,3 +24,12 @@
 #define DEFAULT_RECV_WINDOW 8192
 #define RECV_MAX_PAYLOAD_LEN 8192
 #define TRANS_MAX_PAYLOAD_LEN 4096
+#define DROPBEAR_SVR_LOCALTCPFWD 0
+#define DROPBEAR_SVR_REMOTETCPFWD 0
+#define DROPBEAR_SVR_AGENTFWD 0
+#define DROPBEAR_SFTPSERVER 0
+#define ED25519_PRIV_FILENAME "/etc/dropbear_host_key"
+#define MAX_UNAUTH_PER_IP 4
+#define MAX_UNAUTH_CLIENTS 8
+#define DEFAULT_PATH "/bin:/usr/ucb:/usr/bin:/usr/local:/usr/games"
+#define DEFAULT_ROOT_PATH "/sbin:/usr/sbin:/bin:/usr/ucb:/usr/bin:/usr/local"

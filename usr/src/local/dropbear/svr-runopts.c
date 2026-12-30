@@ -30,7 +30,6 @@
 #include "algo.h"
 #include "ecdsa.h"
 
-#include <grp.h>
 
 svr_runopts svr_opts; /* GLOBAL */
 
@@ -42,102 +41,40 @@ static void load_banner(void);
 
 static void printhelp(const char * progname) {
 
+	/* 80286: in pieces, and only what is here */
 	fprintf(stderr, "Dropbear server v%s https://matt.ucc.asn.au/dropbear/dropbear.html\n"
-					"Usage: %s [options]\n"
-					"-b bannerfile	Display the contents of bannerfile"
-					" before user login\n"
-					"		(default: none)\n"
-					"-r keyfile      Specify hostkeys (repeatable)\n"
-					"		defaults: \n"
-#if DROPBEAR_DSS
-					"		- dss %s\n"
-#endif
-#if DROPBEAR_RSA
-					"		- rsa %s\n"
-#endif
-#if DROPBEAR_ECDSA
-					"		- ecdsa %s\n"
-#endif
-#if DROPBEAR_ED25519
-					"		- ed25519 %s\n"
-#endif
-#if DROPBEAR_SVR_PUBKEY_AUTH
-					"-D <dir>	Directory containing authorized_keys file\n"
-#endif
-#if DROPBEAR_DELAY_HOSTKEY
-					"-R		Create hostkeys as required\n" 
-#endif
-					"-F		Don't fork into background\n"
-					"-e		Pass on server process environment to child process\n"
-#ifdef DISABLE_SYSLOG
-					"(Syslog support not compiled in, using stderr)\n"
-#else
-					"-E		Log to stderr rather than syslog\n"
-#endif
-#if DO_MOTD
-					"-m		Don't display the motd on login\n"
-#endif
-					"-w		Disallow root logins\n"
-#ifdef HAVE_GETGROUPLIST
-					"-G		Restrict logins to members of specified group\n"
-#endif
-#if DROPBEAR_SVR_PASSWORD_AUTH || DROPBEAR_SVR_PAM_AUTH
-					"-s		Disable password logins\n"
-					"-g		Disable password logins for root\n"
-					"-B		Allow blank password logins\n"
-					"-t		Enable two-factor authentication (both password and public key required)\n"
-#endif
-					"-T		Maximum authentication tries (default %d)\n"
-#if DROPBEAR_SVR_LOCALANYFWD
-					"-j		Disable local port/stream forwarding\n"
-#endif
-#if DROPBEAR_SVR_REMOTEANYFWD
-					"-k		Disable remote port/stream forwarding\n"
-#endif
-#if DROPBEAR_SVR_REMOTETCPFWD
-					"-a		Allow connections to forwarded ports from any host\n"
-#endif
-					"-c command	Force executed command\n"
-					"-p [address:]port\n"
-					"		Listen on specified tcp port (and optionally address),\n"
-					"		up to %d can be specified\n"
-					"		(default port is %s if none specified)\n"
-					"-P PidFile	Create pid file PidFile\n"
-					"		(default %s)\n"
-#ifdef SO_BINDTODEVICE
-					"-l <interface>\n"
-					"		interface to bind on\n"
-#endif
-#if INETD_MODE
-					"-i		Start for inetd\n"
-#endif
-					"-W <receive_window_buffer> (default %d, larger may be faster, max 10MB)\n"
-					"-K <keepalive>  (0 is never, default %d, in seconds)\n"
-					"-I <idle_timeout>  (0 is never, default %d, in seconds)\n"
-					"-M <max_duration>  (0 is off, default %d, in seconds)\n"
-					"-z    disable QoS\n"
-					"-Q    <algo>   Print supported algorithms, or -Q help\n"
-					"-V    Version\n"
-#if DEBUG_TRACE
-					"-v    verbose (repeat for more verbose)\n"
-#endif
-					,DROPBEAR_VERSION, progname,
-#if DROPBEAR_DSS
-					DSS_PRIV_FILENAME,
-#endif
-#if DROPBEAR_RSA
-					RSA_PRIV_FILENAME,
-#endif
-#if DROPBEAR_ECDSA
-					ECDSA_PRIV_FILENAME,
-#endif
-#if DROPBEAR_ED25519
-					ED25519_PRIV_FILENAME,
-#endif
-					MAX_AUTH_TRIES,
-					DROPBEAR_MAX_PORTS, DROPBEAR_DEFPORT, DROPBEAR_PIDFILE,
-					DEFAULT_RECV_WINDOW, DEFAULT_KEEPALIVE, DEFAULT_IDLE_TIMEOUT,
-					DEFAULT_MAX_DURATION);
+		"Usage: %s [options]\n", DROPBEAR_VERSION, progname);
+	fprintf(stderr,
+		"-b bannerfile	Display the contents of bannerfile before user login\n"
+		"-r keyfile	Specify the hostkey (default: %s)\n"
+		"-R		Create the hostkey as required\n"
+		"-D <dir>	Directory containing authorized_keys file\n"
+		"-F		Don't fork into background\n"
+		"-i		Start for inetd\n"
+		"-e		Pass on server process environment to child process\n"
+		"-E		Log to stderr rather than syslog\n"
+		"-m		Don't display the motd on login\n",
+		ED25519_PRIV_FILENAME);
+	fprintf(stderr,
+		"-w		Disallow root logins\n"
+		"-G <group>	Restrict logins to members of specified group\n"
+		"-s		Disable password logins\n"
+		"-g		Disable password logins for root\n"
+		"-B		Allow blank password logins\n"
+		"-t		Require both password and public key\n"
+		"-T <n>		Maximum authentication tries (default %d)\n"
+		"-c command	Force executed command\n", MAX_AUTH_TRIES);
+	fprintf(stderr,
+		"-p [address:]port	Listen here, up to %d times (default port %s)\n"
+		"-P PidFile	Create pid file PidFile (default %s)\n"
+		"-W <receive_window_buffer>	(default %d)\n"
+		"-K <keepalive>	(0 is never, default %d, in seconds)\n"
+		"-I <idle_timeout>	(0 is never, default %d, in seconds)\n"
+		"-M <max_duration>	(0 is off, default %d, in seconds)\n"
+		"-V		Version\n",
+		DROPBEAR_MAX_PORTS, DROPBEAR_DEFPORT, DROPBEAR_PIDFILE,
+		DEFAULT_RECV_WINDOW, DEFAULT_KEEPALIVE, DEFAULT_IDLE_TIMEOUT,
+		DEFAULT_MAX_DURATION);
 }
 
 void svr_getopts(int argc, char ** argv) {

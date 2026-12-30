@@ -150,7 +150,7 @@ PACKAGES = [
     ('welcome', 'welcome, a banner for logging in'),
     ('wget', 'wget, which fetches files over HTTP and FTP'),
     ('tinyirc', 'tinyirc, an IRC client'),
-    ('dropbear', 'ssh, which logs in to other machines, and dropbearkey'),
+    ('dropbear', 'ssh, which logs in to other machines, its server, and dropbearkey'),
 ]
 
 
@@ -172,6 +172,9 @@ MESSAGES = {
     'ntp': [
         'To start ntpd when the system starts, name the machines to take the time from',
         'in /etc/ntp.conf and set ntpd=YES in /etc/rc.conf.'],
+    'dropbear': [
+        'To let other machines log in to this one with ssh, remove the # from the ssh',
+        'line in /etc/inetd.conf.'],
     'learn': [
         'The lessons on C need the C compiler: pkg install cc.  The lessons on eqn and',
         'macros need nroff: pkg install text.'],
@@ -324,7 +327,8 @@ RULES = [
                      'mwrite')),
     ('zmodem', ['usr/local/crc', 'usr/local/rb', 'usr/local/sb']),
     ('wget', ['usr/local/wget', 'usr/local/lib/wget', 'etc/wgetrc']),
-    ('dropbear', files('usr/local', 'dbclient', 'dropbearkey', 'ssh')),
+    ('dropbear', files('usr/local', 'dbclient', 'dropbear', 'dropbearkey',
+                       'ssh')),
     ('base-sudo', files('usr/local', 'sudo', 'sudoedit', 'visudo') +
      ['etc/sudoers', 'etc/sudoers.d']),
     # what the directories hold otherwise

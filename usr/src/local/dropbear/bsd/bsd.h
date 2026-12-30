@@ -12,5 +12,9 @@ typedef long suseconds_t;
 #define SHUT_RDWR 2
 struct in_addr;
 void *memmove(void *, const void *, size_t);
+size_t strnlen(const char *, size_t);
 int inet_aton(const char *, struct in_addr *);
 long clock(void);
+int setsid(void);
+struct timespec;
+int nanosleep(const struct timespec *, struct timespec *);

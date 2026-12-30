@@ -335,6 +335,26 @@ goodshell:
 	endusershell();
 	TRACE(("matching shell"))
 
+	/* 80286: what login checks besides */
+	{
+		struct passwd *pw = getpwnam(username);
+		time_t now = time(NULL);
+
+		if (!pw || (pw->pw_change && now >= pw->pw_change)
+				|| (pw->pw_expire && now >= pw->pw_expire)) {
+			dropbear_log(LOG_WARNING, "User '%s' has expired, rejected",
+					ses.authstate.pw_name);
+			ses.authstate.checkusername_failed = 1;
+			return DROPBEAR_FAILURE;
+		}
+		if (ses.authstate.pw_uid != 0 && access(_PATH_NOLOGIN, F_OK) == 0) {
+			dropbear_log(LOG_WARNING, "User '%s' rejected: %s",
+					ses.authstate.pw_name, _PATH_NOLOGIN);
+			ses.authstate.checkusername_failed = 1;
+			return DROPBEAR_FAILURE;
+		}
+	}
+
 	TRACE(("uid = %d", ses.authstate.pw_uid))
 	TRACE(("leave checkusername"))
 	return DROPBEAR_SUCCESS;
@@ -526,6 +546,9 @@ void svr_switch_user(void) {
 			}
 		}
 #endif
+
+		/* 80286: the name that getlogin gives */
+		setlogin(ses.authstate.pw_name);
 
 		if (setuid(ses.authstate.pw_uid) < 0) {
 			dropbear_exit("Error changing user");

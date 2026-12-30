@@ -1,5 +1,6 @@
 /* Functions that 2.11BSD's C library does not have. */
 #include <sys/types.h>
+#include <sys/ioctl.h>
 #include <sys/time.h>
 #include <sys/resource.h>
 #include <sys/socket.h>
@@ -24,6 +25,16 @@ memmove(void *to, const void *from, size_t n)
 	else
 		memcpy(to, from, n);
 	return (to);
+}
+
+size_t
+strnlen(const char *s, size_t max)
+{
+	size_t n;
+
+	for (n = 0; n < max && s[n]; n++)
+		;
+	return (n);
 }
 
 int
@@ -71,4 +82,29 @@ getrandom(void *buf, size_t n, unsigned flags)
 	close(fd);
 	errno = e;
 	return (r);
+}
+
+/*
+ * Leave the terminal, for a process group of its own.  The number of the
+ * group is not 0: a process with that would get the next terminal it opens.
+ */
+int
+setsid(void)
+{
+	int fd;
+
+	if ((fd = open("/dev/tty", O_RDWR, 0)) >= 0) {
+		ioctl(fd, TIOCNOTTY, (char *)0);
+		close(fd);
+	}
+	setpgrp(0, getpid());
+	return (getpid());
+}
+
+/* a signal does not end it early, so nothing is left over */
+int
+nanosleep(const struct timespec *t, struct timespec *left)
+{
+	usleep(t->tv_sec * 1000000L + t->tv_nsec / 1000);
+	return (0);
 }

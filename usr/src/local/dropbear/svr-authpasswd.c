@@ -69,6 +69,9 @@ void svr_auth_password(int valid_user) {
 		/* the first bytes of passwdcrypt are the salt */
 		passwdcrypt = ses.authstate.pw_passwd;
 		testcrypt = crypt(password, passwdcrypt);
+	} else {
+		/* 80286: crypt takes long here, which must not tell who exists */
+		crypt("", "xx");
 	}
 	m_burn(password, passwordlen);
 	m_free(password);

@@ -960,6 +960,7 @@
 /usr/local/cxref f 755 0.0
 /usr/local/dbclient f 755 0.0 = /usr/local/dbclient
 /usr/local/ddd f 755 0.0
+/usr/local/dropbear f 755 0.0
 /usr/local/dropbearkey f 755 0.0
 /usr/local/gunzip f 755 0.0 = /usr/local/gunzip
 /usr/local/gzcat f 755 0.0 = /usr/local/gunzip
@@ -1018,6 +1019,7 @@
 /usr/local/man/cat5/sudoers.0 f 444 0.10
 /usr/local/man/cat8 d 755 0.0
 /usr/local/man/cat8/adduser.0 f 444 0.10
+/usr/local/man/cat8/dropbear.0 f 444 0.10
 /usr/local/man/cat8/pkg.0 f 444 0.10
 /usr/local/man/cat8/sudo.0 f 444 0.10 = /usr/local/man/cat8/sudo.0
 /usr/local/man/cat8/sudoedit.0 f 444 0.10 = /usr/local/man/cat8/sudo.0

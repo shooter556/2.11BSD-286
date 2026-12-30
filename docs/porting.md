@@ -34,7 +34,8 @@ puts that behaviour in separate programs of its own, which are installed
 beside upstream's and do not replace them. The port's programs are
 `adduser`, `bench` (a benchmark), `ve` (an editor in the style of
 `vim`), `gzip`, `wget`, `tinyirc` (an IRC client), `dbclient` (an SSH
-client, which is also `ssh`), `dropbearkey`, `sudo` and `pkg`
+client, which is also `ssh`), `dropbear` (an SSH server), `dropbearkey`,
+`sudo` and `pkg`
 ([pkg](pkg.md)). They are kept where 2.11BSD keeps a site's own
 programs:
 
@@ -477,8 +478,8 @@ large-model program on the system.
 
 By default the system's own compiler builds every program in the root.
 That includes the large-model programs, which are `window`, `make`,
-`gzip`, `wget`, `pkg`, `sudo`, `visudo`, `dbclient`, `dropbearkey` and
-`c2l`.
+`gzip`, `wget`, `pkg`, `sudo`, `visudo`, `dbclient`, `dropbear`,
+`dropbearkey` and `c2l`.
 
 ## Programs that read the kernel
 
@@ -696,7 +697,7 @@ These notes say what the port changed in each program, and why.
 | [`local`](../usr/src/local/README.286) | `afio`, `cxref`, `ddd`, `qterm`, `welcome`, `sz`, `rz` |
 | [`local/adduser`](../usr/src/local/adduser/README.286) | `adduser` |
 | [`local/bench`](../usr/src/local/bench/README.286) | `bench` |
-| [`local/dropbear`](../usr/src/local/dropbear/README.286) | `dbclient` (`ssh`), `dropbearkey` |
+| [`local/dropbear`](../usr/src/local/dropbear/README.286) | `dbclient` (`ssh`), `dropbear`, `dropbearkey` |
 | [`local/gzip`](../usr/src/local/gzip/README.286) | `gzip`, `gunzip` |
 | [`local/less`](../usr/src/local/less/README.286) | `less` |
 | [`local/mtools`](../usr/src/local/mtools/README.286) | `mtools` |

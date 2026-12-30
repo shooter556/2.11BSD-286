@@ -3,14 +3,16 @@ dropbear
 
 dbclient is an SSH client: it logs in to another machine, or runs a
 command there, over an encrypted connection. ssh is a link to it.
+dropbear is the server, which lets other machines log in to this one.
 dropbearkey makes a key to log in with in place of a password. 2.11BSD
 has rlogin and telnet, which send everything as plain text.
 
-These are the client's files of Dropbear 2026.95, by Matt Johnston and
-others, with LICENSE. The server, scp, dropbearconvert, libtomcrypt,
+These are the files of Dropbear 2026.95 for the three programs, by Matt
+Johnston and others, with LICENSE. scp, dropbearconvert, libtomcrypt,
 libtommath and configure are left out. Dropbear's manual pages use
 -mdoc's macros, which this system does not have, and describe much that
-is not here: dbclient.1 and dropbearkey.1 are this port's own.
+is not here: dbclient.1, dropbear.8 and dropbearkey.1 are this port's
+own.
 
 There is one algorithm of each kind: curve25519-sha256 for the key
 exchange, ssh-ed25519 for keys, and chacha20-poly1305@openssh.com for
@@ -31,10 +33,14 @@ bsd is this port's own:
   comb.h is a table of multiples of the base point, all of which is read
   at each step. sha512.c is pkg's.
 - cc20.s has ChaCha20's block and Poly1305's multiplication.
-- tty.c has tcgetattr and tcsetattr, over sgttyb, as far as the client
+- tty.c has tcgetattr and tcsetattr, over sgttyb, as far as Dropbear
   uses them.
-- misc.c has memmove, inet_aton, clock, and getrandom, which reads
-  /dev/urandom.
+- pty.c finds the server a pseudo-terminal, gives it the modes that the
+  client asks for, makes it the login's terminal as telnetd and login do,
+  and records the login for who, last and login's "Last login". It
+  replaces Dropbear's sshpty.c and loginrec.c.
+- misc.c has memmove, strnlen, inet_aton, clock, nanosleep, setsid,
+  and getrandom, which reads /dev/urandom.
 
 config.h is this port's own, for what configure would have found here.
 default_options_guard.h is made from default_options.h, as Dropbear's
@@ -60,6 +66,15 @@ not show, are for these:
   select says that a pipe takes more when it has less than 4096 bytes,
   and a larger write would then fail for ever. So a pipe that is written
   to is left blocking, is asked first, and is given at most 4096 bytes.
+- Closing a pseudo-terminal's master gives an error that means nothing.
+- The server asks what login asks: whether the password or the account
+  has expired, and whether /etc/nologin keeps all but root out.
+
+The server needs no process of its own while nobody is logged in: inetd
+starts it, through tcpd, which looks at /etc/hosts.allow and
+/etc/hosts.deny. Each login has one process of it, and this stays root,
+because Dropbear gives up root only with setresgid, which the system
+does not have. There is no sftp server.
 
 They are large-model programs, with a 12K stack.
 
@@ -69,4 +84,4 @@ login with a key takes 22 seconds.
 
 tests/network runs the client against an SSH server on the machine the
 tests run on (tests/network/sshd.py), which also does what a client must
-refuse.
+refuse. It then runs the client against dropbear, on the system itself.

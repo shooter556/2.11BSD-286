@@ -55,7 +55,7 @@ int getnameinfo(const struct sockaddr *sa, size_t salen, char *host,
 	if (sa->sa_family != AF_UNSPEC && sa->sa_family != AF_INET)
 		return (EAI_FAMILY);
 	if (serv != NULL) {
-		snprintf(tmpserv, sizeof(tmpserv), "%d", ntohs(sin->sin_port));
+		snprintf(tmpserv, sizeof(tmpserv), "%u", ntohs(sin->sin_port));
 		if (strlcpy(serv, tmpserv, servlen) >= servlen)
 			return (EAI_MEMORY);
 	}
@@ -180,7 +180,7 @@ getaddrinfo(const char *hostname, const char *servname,
 	}
 
 	if (hints && hints->ai_flags & AI_PASSIVE) {
-		addr = htonl(0x00000000);
+		addr = INADDR_ANY; /* 80286: htonl of an int would take a long */
 		if (hostname && inet_aton(hostname, &in) != 0)
 			addr = in.s_addr;
 		*res = malloc_ai(port, addr, hints);

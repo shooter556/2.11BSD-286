@@ -624,10 +624,9 @@ void m_close(int fd) {
 		val = close(fd);
 	} while (val < 0 && errno == EINTR);
 
-	if (val < 0 && errno != EBADF) {
-		/* Linux says EIO can happen */
-		dropbear_exit("Error closing fd %d, %s", fd, strerror(errno));
-	}
+	/* 80286: the error is not looked at.  The kernel's ptcclose returns no
+	 * value, so closing a pseudo-terminal's master can fail with any
+	 * error, though it is closed. */
 }
 
 void setnonblocking(int fd) {

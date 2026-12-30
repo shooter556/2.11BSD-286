@@ -246,8 +246,29 @@ ssh jim@192.168.0.10 'cat >> .ssh/authorized_keys' < ~/.ssh/id_dropbear.pub
 
 A login takes about 6 seconds on a 25 MHz 286. Just after the system has
 started, `ssh` may wait for random numbers: type something at the
-keyboard. There is no server, so other machines can't log in to this one
-with `ssh`. `man ssh` lists the options.
+keyboard. `man ssh` lists the options.
+
+## Letting others log in with ssh
+
+`dropbear`, in the same package, is the server. To let other machines log
+in to this one, take away the `#` before the `ssh` line in
+`/etc/inetd.conf`, and have [`inetd` read the file
+again](#network-services).
+
+Now `ssh jan@192.168.0.20` on another machine logs in as `jan`, with
+`jan`'s password or a key in `~/.ssh/authorized_keys`. The first login
+makes this machine's own key, `/etc/dropbear_host_key`, and
+`dropbearkey -y -f /etc/dropbear_host_key` prints its fingerprint.
+
+Root can log in only with a key. To let root use a password too, take the
+`g` out of `-iRg` in the line.
+
+The server has no `sftp`, which the newer `scp` programs need. Copy a file
+through a command instead:
+
+```sh
+ssh jan@192.168.0.20 'cat > file' < file
+```
 
 ## Chatting on IRC
 

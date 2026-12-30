@@ -1,4 +1,4 @@
-/* POSIX terminal modes, as much of them as the client uses (tty.c). */
+/* POSIX terminal modes, as much of them as Dropbear uses (tty.c, pty.c). */
 #ifndef BSD_TERMIOS_H
 #define BSD_TERMIOS_H
 #include <sys/ioctl.h>
@@ -15,7 +15,12 @@ typedef unsigned char cc_t;
 #define VSUSP 8
 #define VMIN 9
 #define VTIME 10
-#define NCCS 11
+#define VDSUSP 11
+#define VREPRINT 12
+#define VFLUSH 13
+#define VWERASE 14
+#define VLNEXT 15
+#define NCCS 16
 #define IGNPAR 0x0001
 #define PARMRK 0x0002
 #define INPCK 0x0004

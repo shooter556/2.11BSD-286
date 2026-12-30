@@ -93,14 +93,15 @@ static int sesscheckclose(struct Channel *channel) {
  * the parent when it runs. This work correctly at least in the case of a
  * single shell spawned (ie the usual case) */
 void svr_chansess_checksignal(void) {
-	int status;
+	/* 80286: the macros take a union */
+	union wait status;
 	pid_t pid;
 
 	if (!ses.channel_signal_pending) {
 		return;
 	}
 
-	while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
+	while ((pid = waitpid(-1, (int *)&status, WNOHANG)) > 0) {
 		unsigned int i;
 		struct exitinfo *ex = NULL;
 		TRACE(("svr_chansess_checksignal : pid %d", pid))
@@ -127,12 +128,8 @@ void svr_chansess_checksignal(void) {
 			ex->exitstatus = WEXITSTATUS(status);
 		}
 		if (WIFSIGNALED(status)) {
-			ex->exitsignal = WTERMSIG(status);
-#if !defined(AIX) && defined(WCOREDUMP)
-			ex->exitcore = WCOREDUMP(status);
-#else
-			ex->exitcore = 0;
-#endif
+			ex->exitsignal = status.w_termsig;
+			ex->exitcore = status.w_coredump;
 		} else {
 			/* we use this to determine how pid exited */
 			ex->exitsignal = -1;
@@ -187,7 +184,7 @@ static void send_msg_chansess_exitstatus(const struct Channel * channel,
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_REQUEST);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 	buf_putstring(ses.writepayload, "exit-status", 11);
 	buf_putbyte(ses.writepayload, 0); /* boolean FALSE */
 	buf_putint(ses.writepayload, chansess->exit.exitstatus);
@@ -223,7 +220,7 @@ static void send_msg_chansess_exitsignal(const struct Channel * channel,
 	}
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_REQUEST);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 	buf_putstring(ses.writepayload, "exit-signal", 11);
 	buf_putbyte(ses.writepayload, 0); /* boolean FALSE */
 	buf_putstring(ses.writepayload, signame, strlen(signame));
@@ -579,7 +576,7 @@ static void get_termmodes(const struct ChanSess *chansess) {
 				
 		}
 	}
-	if (tcsetattr(chansess->master, TCSANOW, &termio) < 0) {
+	if (pty_setmodes(chansess->master, &termio) < 0) {
 		dropbear_log(LOG_INFO, "Error setting terminal attributes");
 	}
 	TRACE(("leave get_termmodes"))
@@ -1091,22 +1088,8 @@ void svr_chansessinitialise() {
 	
 }
 
-/* add a new environment variable, allocating space for the entry */
 void addnewvar(const char* param, const char* var) {
-
-	char* newvar = NULL;
-	int plen, vlen;
-
-	plen = strlen(param);
-	vlen = strlen(var);
-
-	newvar = m_malloc(plen + vlen + 2); /* 2 is for '=' and '\0' */
-	memcpy(newvar, param, plen);
-	newvar[plen] = '=';
-	memcpy(&newvar[plen+1], var, vlen);
-	newvar[plen+vlen+1] = '\0';
-	/* newvar is leaked here, but that's part of putenv()'s semantics */
-	if (putenv(newvar) < 0) {
+	if (setenv(param, var, 1) < 0) {
 		dropbear_exit("environ error");
 	}
 }

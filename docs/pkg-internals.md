@@ -292,7 +292,7 @@ to turn the daemon on instead (`MESSAGES` in `tools/pkg-base.py`):
 | `welcome` | welcome, a banner for logging in |
 | `wget` | wget, which fetches files over HTTP and FTP |
 | `tinyirc` | tinyirc, an IRC client |
-| `dropbear` | ssh, which logs in to other machines, and dropbearkey |
+| `dropbear` | ssh, which logs in to other machines, its server, and dropbearkey |
 
 Each of these packages has another with its sources, named `src-` and
 the name without `base-`, such as `src-runtime` and `src-games`.

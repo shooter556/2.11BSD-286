@@ -23,6 +23,7 @@ int	 pty_allocate(int *, int *, char *, int);
 void	 pty_release(const char *);
 void	 pty_make_controlling_tty(int *, const char *);
 void	 pty_change_window_size(int, int, int, int, int);
+int	 pty_setmodes(int, const struct termios *); /* 80286: bsd/pty.c */
 void	 pty_setowner(struct passwd *, const char *);
 
 #endif /* SSHPTY_H */
