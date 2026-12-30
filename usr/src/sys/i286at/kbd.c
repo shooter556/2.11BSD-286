@@ -30,6 +30,7 @@
 #include "user.h"
 #include "proc.h"
 #include "vt.h"
+#include "../machine/random.h"
 #include "psm.h"
 
 #define	KBD_DATA	0x60
@@ -433,6 +434,7 @@ kbdbyte(c)
 		return;
 	}
 	cnwake();		/* any key turns the display on */
+	rndinput(RND_KBD);
 	if (skip) {
 		skip--;
 		return;
@@ -484,7 +486,10 @@ kbdintr(arg, tf)
 			break;
 		if (st & KBS_AUX)
 #if NPSM > 0
+		{
 			psmbyte(inb(KBD_DATA));
+			rndinput(RND_MOUSE);
+		}
 #else
 			(void) inb(KBD_DATA);
 #endif

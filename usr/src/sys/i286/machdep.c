@@ -982,6 +982,8 @@ intr(tf)
 	outb(PIC1, PIC_EOI);
 	if (irqhand[irq] == 0)
 		return;			/* and its line stays masked */
+	if (irq)
+		rndintr(irq);		/* when it came is random (random.c) */
 #ifdef UCB_METER
 	cnt.v_intr++;
 #endif

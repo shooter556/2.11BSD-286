@@ -314,6 +314,13 @@ void	portclaim(int port, int n);
 	SKcall(portclaim, sizeof(int) + sizeof(int), port, n)
 
 /*
+ * A frame has come, which /dev/random counts (random.c).
+ */
+void	rndinput(int line);
+#define	RNDINPUT(line) \
+	SKcall(rndinput, sizeof(int), line)
+
+/*
  * A Micro Channel card's registers (machdep.c).
  */
 int	mcapos(int slot, int reg);

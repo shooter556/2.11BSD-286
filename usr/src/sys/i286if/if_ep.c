@@ -47,6 +47,7 @@
 #include "../netinet/in_var.h"
 #include "../netinet/ip.h"
 #include "../netinet/if_ether.h"
+#include "../machine/random.h"
 
 #define	EP_IDPORT	0x110
 #define	EP_NPORT	0x10
@@ -563,6 +564,7 @@ ep_rint(register struct ep_softc *sc)
 		}
 		insw(port + EP_W1_FIFO, (char ANYSPACE *)&eh, sizeof eh / 2);
 		sc->es_if.if_ipackets++;
+		RNDINPUT(RND_NET);
 		m = ep_get(sc, len);
 		ep_cmd(port, C_RXDISCARD);
 		if (m == 0)

@@ -99,6 +99,7 @@
 /dev/ptyp5 c 666 0.0 5 5
 /dev/ptyp6 c 666 0.0 5 6
 /dev/ptyp7 c 666 0.0 5 7
+/dev/random c 666 0.0 1 4
 /dev/rd0 b 600 0.0 0 0
 /dev/rd1 b 600 0.0 0 1
 /dev/rfl0 c 640 0.5 11 0
@@ -173,6 +174,7 @@
 /dev/ttyv1 c 666 0.0 0 1
 /dev/ttyv2 c 666 0.0 0 2
 /dev/ttyv3 c 666 0.0 0 3
+/dev/urandom c 666 0.0 1 4
 /dev/wd0a b 640 0.5 1 0
 /dev/wd0b b 640 0.2 1 1
 /dev/wd0c b 640 0.5 1 2
@@ -1972,6 +1974,7 @@
 /usr/man/cat4/null.0 f 444 0.10 = /usr/man/cat4/null.0
 /usr/man/cat4/psm.0 f 444 0.10
 /usr/man/cat4/pty.0 f 444 0.10
+/usr/man/cat4/random.0 f 444 0.10 = /usr/man/cat4/random.0
 /usr/man/cat4/rd.0 f 444 0.10
 /usr/man/cat4/sd.0 f 444 0.10
 /usr/man/cat4/st.0 f 444 0.10
@@ -1981,6 +1984,7 @@
 /usr/man/cat4/tcp.0 f 444 0.10
 /usr/man/cat4/tty.0 f 444 0.10
 /usr/man/cat4/udp.0 f 444 0.10
+/usr/man/cat4/urandom.0 f 444 0.10 = /usr/man/cat4/random.0
 /usr/man/cat4/wd.0 f 444 0.10
 /usr/man/cat4/we.0 f 444 0.10
 /usr/man/cat4/zero.0 f 444 0.10 = /usr/man/cat4/null.0

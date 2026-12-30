@@ -62,6 +62,12 @@ fi
 umount -a
 mount -a					>/dev/console 2>&1
 
+# Give /dev/random what the last boot left for it (the end of this file).
+if [ -r /dev/random -a -s /var/db/random-seed ]
+then
+	cat /var/db/random-seed > /dev/random
+fi
+
 # Quotas on the file systems that fstab marks rq.  quotacheck counts
 # again what each user has, and the kernel keeps count from then on.
 # The kernel as shipped has no quotas (conf/PC), and fstab marks none.
@@ -228,6 +234,15 @@ then
 	sendmail -bd -q1h; echo -n ' sendmail'	>/dev/console 2>&1
 fi
 echo '.'					>/dev/console 2>&1
+
+# Leave random numbers for the next boot, which must not get this one's
+# again.  /dev/random may have to wait for them, so rc does not.
+if [ -r /dev/random ]
+then
+	(umask 077
+	dd if=/dev/random of=/var/db/random-seed.new bs=64 count=1 2>/dev/null &&
+	mv -f /var/db/random-seed.new /var/db/random-seed) &
+fi
 
 date						>/dev/console 2>&1
 exit 0

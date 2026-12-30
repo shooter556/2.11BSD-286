@@ -20,6 +20,7 @@
 #include "ioctl.h"
 #include "tty.h"
 #include "systm.h"
+#include "../machine/random.h"
 
 #define	DATA	0		/* divisor, low byte, when DLAB is set */
 #define	IER	1		/* divisor, high byte, when DLAB is set */
@@ -227,6 +228,7 @@ comintr(unit, tf)
 		lsr = inb(port + LSR);
 		if (lsr & LSR_RXRDY) {
 			c = inb(port + DATA);
+			rndinput(RND_COM + unit);
 			if (tp->t_state & TS_ISOPEN)
 				(*linesw[tp->t_line].l_rint)(c, tp);
 			continue;

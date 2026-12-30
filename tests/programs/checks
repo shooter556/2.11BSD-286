@@ -2080,6 +2080,35 @@ od -b z | sed 1q
 --
     3000
 0000000  000 000 000 000 000 000 000 000 000 000 000 000 000 000 000 000
+=file random.c
+/*
+ * random: read /dev/random twice without waiting.  Say so if the reads
+ * give the same, or fail in another way than for want of input.
+ */
+#include <fcntl.h>
+#include <errno.h>
+#include <stdio.h>
+
+main()
+{
+	char a[300], b[300];
+	int f = open("/dev/random", O_RDWR | O_NONBLOCK), n;
+
+	n = read(f, a, sizeof (a));
+	if (n < 0 && errno != EWOULDBLOCK || n >= 0 && n != sizeof (a))
+		printf("read: %d, %d\n", n, errno);
+	if (n > 0 && (read(f, b, n) != n || bcmp(a, b, n) == 0))
+		printf("the same again\n");
+	printf("wrote %d\n", write(f, a, 100));
+	return (0);
+}
+== random
+cc -o r /mnt/d/random.c && ./r
+ls -lL /dev/random /dev/urandom | awk '{ print $1, $4, $5 }'
+--
+wrote 100
+crw-rw-rw- 1, 4
+crw-rw-rw- 1, 4
 == swapon
 swapon -a; echo $?
 swapon /dev/wd0b /dev/wd0a /dev/null; echo $?

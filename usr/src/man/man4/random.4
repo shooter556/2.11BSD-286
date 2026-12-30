@@ -1,0 +1,57 @@
+.\"	@(#)random.4	1.0 (2.11BSD) 2026/12/30
+.\"
+.TH RANDOM 4 "December 30, 2026"
+.UC 2
+.SH NAME
+random, urandom \- random numbers
+.SH SYNOPSIS
+.ft B
+.nf
+major device number(s):
+	raw: 1
+minor device encoding:
+	random: 4;  urandom: 4
+.fi
+.ft R
+.SH DESCRIPTION
+Reads from a random special file return as many bytes as were asked for,
+all of them random and fit for making keys.
+The two files are the same device.
+.PP
+What makes them random is the time of each interrupt, to about a
+microsecond, which the kernel mixes into a pool.
+What is read is made from the pool with the hash function BLAKE2s, and
+does not tell what was read before or will be read after.
+.PP
+After the system starts, a read waits until there has been enough input
+at times that could not be foretold: keys, mouse movements, and what
+comes from the network and the serial ports.
+Some twenty keys typed by hand are enough.
+Input that comes at even intervals does not count, and nor does a disk.
+Later reads never wait.
+If the file was opened with O_NONBLOCK, a read that would have to wait
+fails with EWOULDBLOCK.
+.PP
+What is written to a random special file is mixed in, but does not count
+as input, as the kernel cannot know that it is random.
+.PP
+.I /etc/rc
+writes to /dev/random what it saved there when the system last started,
+and then saves new numbers.
+So a copy of a system's disk also has a copy of its
+.IR /var/db/random-seed .
+.SH FILES
+.ta \w'/var/db/random-seed  'u
+/dev/random
+.br
+/dev/urandom
+.br
+/var/db/random-seed	random numbers for the next start
+.DT
+.SH "SEE ALSO"
+random(3), mem(4), null(4)
+.SH BUGS
+A long read is slow: a 10 MHz 80286 makes about 7K bytes a second.
+.PP
+.IR select (2)
+says that the file can be read even when a read would wait.

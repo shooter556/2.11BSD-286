@@ -58,9 +58,9 @@ SUB=	sys i286 i286at net i286net
 #	puts its data in that segment.
 
 CONF=	mch_start.o mch_trap.o mch_copy.o mch_swtch.o mch_xxx.o mch_net.o \
-	mch_fpsim.o i4m.o i4d.o
+	mch_fpsim.o mch_b2s.o i4m.o i4d.o
 
-BASE=	clock.o conf.o cons.o fpsim.o machdep.o mem.o rd.o trap.o \
+BASE=	clock.o conf.o cons.o fpsim.o machdep.o mem.o random.o rd.o trap.o \
 	aha.o com.o fl.o kbd.o lp.o npx.o pcdisk.o psm.o sd.o st.o vt.o \
 	wd.o \
 	init_main.o init_sysent.o kern_acct.o kern_clock.o \

@@ -39,6 +39,7 @@
 #include "../netinet/ip.h"
 #include "../netinet/if_ether.h"
 
+#include "../machine/random.h"
 #include "dp8390reg.h"
 #include "dp8390var.h"
 
@@ -353,6 +354,7 @@ dp_input(struct dp_softc *sc, u_short type, int len)
 	if (len > ETHERMTU)
 		len = ETHERMTU;			/* drop the CRC */
 	sc->ds_if.if_ipackets++;
+	RNDINPUT(RND_NET);
 	m = dp_get(sc, (sc->ds_next << 8) + sizeof(struct dphead), len);
 	if (m == 0)
 		return;

@@ -1,6 +1,7 @@
 /*
  * Memory special files.  Minor device 0 is physical memory, 1 is kernel
- * memory, 2 is the null device and 3 is a source of zeros.
+ * memory, 2 is the null device, 3 is a source of zeros and 4 of random
+ * numbers.
  *
  * A file offset in kernel memory works like a far pointer.  The high 16
  * bits hold a kernel segment number, counting from 1 as in the kernel's
@@ -13,6 +14,8 @@
 #include "user.h"
 #include "conf.h"
 #include "uio.h"
+#include "systm.h"
+#include "proc.h"
 
 mmrw(dev, uio, flag)
 	dev_t dev;
@@ -102,6 +105,28 @@ mmrw(dev, uio, flag)
 				return (EIO);
 			c = MIN(iov->iov_len, sizeof (buf));
 			error = uiomove(buf, c, uio);
+			break;
+
+/* minor device 4 is random numbers (/dev/random, random.c) */
+		case 4:
+			if (uio->uio_rw == UIO_WRITE) {
+				c = MIN(iov->iov_len, 64);
+				error = uiomove(buf, c, uio);
+				if (error == 0)
+					rndwrite(buf, c);
+			} else {
+				error = rndwait(flag);
+				if (error)
+					break;
+				c = MIN(iov->iov_len, sizeof (buf));
+				rndfill(buf, c);
+				error = uiomove(buf, c, uio);
+			}
+			if (runrun) {		/* hashing is slow */
+				setrq(u.u_procp);
+				u.u_ru.ru_nivcsw++;
+				swtch();
+			}
 			break;
 
 		default:
