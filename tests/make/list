@@ -1982,6 +1982,7 @@
 /usr/man/cat4/tty.0 f 444 0.10
 /usr/man/cat4/udp.0 f 444 0.10
 /usr/man/cat4/wd.0 f 444 0.10
+/usr/man/cat4/we.0 f 444 0.10
 /usr/man/cat4/zero.0 f 444 0.10 = /usr/man/cat4/null.0
 /usr/man/cat5 d 755 0.0
 /usr/man/cat5/L-devices.0 f 444 0.10
