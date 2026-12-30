@@ -122,7 +122,7 @@ fi
 # The Ethernet card: the first the system found, in the order it looks
 # for them.
 interface=
-for i in ep0 ec0 ne0
+for i in ep0 ec0 we0 ne0
 do
 	if ifconfig $i > /dev/null 2>&1
 	then

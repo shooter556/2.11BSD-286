@@ -116,6 +116,7 @@ NETHER		1		# ether pseudo-device
 NEP		1		# 3Com 3C509 and 3C529 Ethernet
 NEC		1		# 3Com 3C503 Ethernet
 NNE		1		# NE1000/NE2000 Ethernet
+NWE		1		# Western Digital WD8003E Ethernet
 NSL		1		# Serial Line IP, on a serial port (slattach)
 
 # PTYs are for logins over the network (telnet, rlogin), script and

@@ -211,27 +211,28 @@ programs are described [below](#the-networks-programs).
 
 ## The Ethernet cards
 
-The system has three Ethernet drivers, one for each kind of card:
+The system has four Ethernet drivers, one for each kind of card:
 
 | Interface | Cards | Driver | Count in `sys/conf/PC` |
 |---|---|---|---|
 | `ep0` | 3Com EtherLink III: 3C509, 3C509B, 3C529 | `if_ep.c` | `NEP` |
 | `ec0` | 3Com EtherLink II: 3C503 | `if_ec.c`, `dp8390.c` | `NEC` |
+| `we0` | Western Digital WD8003E | `if_we.c`, `dp8390.c` | `NWE` |
 | `ne0` | NE1000, NE2000 and their clones | `if_ne.c`, `dp8390.c` | `NNE` |
 
 Each count in `sys/conf/PC` is 1, and a count of 0 leaves that driver
-out of the kernel. Together the three drivers take about 11K of the
+out of the kernel. Together the four drivers take about 14K of the
 kernel's code and 1K of the network's data. The drivers are compiled
 with the network and run as part of it, as the PDP-11's interface
-drivers do. All three use the routine in `if_eth.c` that puts an
+drivers do. All four use the routine in `if_eth.c` that puts an
 Ethernet header on a packet and queues the packet. Each of upstream's
 drivers has its own copy of that routine.
 
 At boot `netstart` (`net_sys.c`) looks for one kind of card after
 another. It looks for the 3C509s and 3C529s first, because it finds them
-without touching any other card's ports. The 3C503s come next, and the
-NE1000s and NE2000s last. Each driver claims the ports of the cards it
-finds (`portclaim`), and the later probes leave claimed ports alone
+without touching any other card's ports. The 3C503s come next, then the
+WD8003Es, and the NE1000s and NE2000s last. Each driver claims the ports
+of the cards it finds (`portclaim`), and the later probes leave claimed ports alone
 (`portbusy`). The disk drivers have claimed their ports by then. The
 table of claimed ports belongs to the kernel (`machdep.c`), and the
 network reaches the table with `SKcall`. The 3C503's probe only reads
@@ -240,8 +241,8 @@ the NE2000's probe writes to the ports it tries. If no card is found the
 kernel says `no Ethernet card found`.
 
 The NE2000's driver finds the card's interrupt request line itself
-(`ne_findirq` in `if_ne.c`). It has the card make a request, and looks in
-the PC's two interrupt controllers (8259s) for a line that had no request
+(`dp_findirq` in `dp8390.c`, which the WD8003E's driver also uses). It
+has the card make a request, and looks in the PC's two interrupt controllers (8259s) for a line that had no request
 before, has one during, and has none afterwards. It does this twice. A
 real 8259 forgets a request when the card lowers its line, but QEMU's
 keeps the request until it is served. So if the one new request is still
@@ -327,9 +328,9 @@ socket keeps takes up the network's memory. For its long waits
 system's clock does not disturb. `select` and `sleep` would wait until a
 time of day.
 
-### The DP8390: the NE2000 and the 3C503
+### The DP8390: the NE2000, the 3C503 and the WD8003E
 
-The NE2000 and the 3C503 are built round a National Semiconductor
+The NE2000, the 3C503 and the WD8003E are built round a National Semiconductor
 DP8390, or a clone of one, with buffer memory. The memory holds a buffer
 for the frame being sent and a ring where the controller puts the frames
 it receives. `dp8390.c` drives the controller as National's later data
@@ -402,6 +403,31 @@ emulator](../tests/README.md#the-emulator)). The driver has run on
 86Box's 3C503, the 8-bit card, at 0x300 with its window at 0xCC000,
 through all of `tests/network` (`NETCARD=3c503`), with that patch and
 without it.
+
+### The WD8003E
+
+The WD8003E has 8K of memory, which shows in a window in the PC's memory.
+`if_we.c` copies frames through the window, as the 3C503's driver does. A
+register on the card sets the window's address. The driver tries the
+addresses in `wemems` in order, and takes the first that reads as all
+ones with the window off and holds what is written with the window on.
+`wemem` sets the address instead.
+
+The driver looks for the card at 0x300, 0x280, 0x240 and 0x380. The probe
+only reads until the card's address PROM has the right checksum. Jumpers
+set the card's interrupt line, and nothing on the card says which it is.
+So the driver has the controller send a frame to itself, in internal
+loopback, and finds the line as the NE2000's driver does, unless `weirq`
+sets the line. It prints what it found:
+
+    we0 at 0x300 irq 3: 00:00:c0:12:34:56, 8K at 0xD0000
+
+86Box's WD8003E keeps its window at the address in 86Box's settings,
+whatever the driver writes, so there the driver finds that address. The
+later cards of the family, such as the WD8003EB and the WD8013, are
+passed over. The driver has run on 86Box's WD8003E at each port in the
+list, on lines 3, 5, 7 and 9, and with the window at 0xCC000, 0xD0000,
+0xD8000 and 0xDC000.
 
 ### The 3C509
 

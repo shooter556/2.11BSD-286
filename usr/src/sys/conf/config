@@ -57,7 +57,7 @@ if [ "$PDP11" ]; then
 	echo "$0: $MACHINE is for a PDP-11; this config is for the 286."
 	exit 1
 fi
-for i in MAXUSERS LINEHZ NBUF NSLOT NWD NSD NST NFL NRD NCOM NLP NPSM NNPX NETHER NEP NEC NNE NSL NPTY
+for i in MAXUSERS LINEHZ NBUF NSLOT NWD NSD NST NFL NRD NCOM NLP NPSM NNPX NETHER NEP NEC NNE NWE NSL NPTY
 do
 	eval v=\$$i
 	if [ ! "$v" ]; then
@@ -145,6 +145,7 @@ echo "#define NSD	$NSD"		> ../$MACHINE/sd.h
 echo "#define NSL	$NSL"		> ../$MACHINE/sl.h
 echo "#define NST	$NST"		> ../$MACHINE/st.h
 echo "#define NWD	$NWD"		> ../$MACHINE/wd.h
+echo "#define NWE	$NWE"		> ../$MACHINE/we.h
 
 # The code the 286 shares with the PDP-11 asks for the counts of these
 # drivers, which the 286 does not have.

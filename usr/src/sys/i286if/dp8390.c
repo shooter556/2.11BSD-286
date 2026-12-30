@@ -1,6 +1,6 @@
 /*
  * The DP8390 network interface controller (docs/network.md), for the
- * drivers of the cards built round one: if_ne.c and if_ec.c.  The card's
+ * drivers of the cards built round one: if_ne.c, if_ec.c and if_we.c.  The card's
  * driver finds the card and moves data to and from its buffer memory.
  * This file drives the controller.
  *
@@ -22,7 +22,8 @@
 
 #include "ne.h"
 #include "ec.h"
-#if NNE + NEC > 0
+#include "we.h"
+#if NNE + NEC + NWE > 0
 
 #include "param.h"
 #include "mbuf.h"

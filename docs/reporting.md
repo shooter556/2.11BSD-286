@@ -90,7 +90,7 @@ This works from any computer on the same network that has a `telnet`
 program. On Windows, PuTTY is one.
 
 1. On the 286, type `netstat -in`. The machine's address is under
-   `Address`, in the line of its network card (`ne0`, `ep0` or `ec0`).
+   `Address`, in the line of its network card (`ne0`, `ep0`, `ec0` or `we0`).
 2. On the other computer, run `telnet` with that address, such as
    `telnet 192.168.1.50`. For the release's machine in 86Box, or for
    QEMU started as [Installing](install.md#in-qemu) says, run

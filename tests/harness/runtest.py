@@ -153,8 +153,8 @@ or --point waits to see change.  86Box with the automation socket only.
 With --net the machine has one of 86Box's NE1000, NE2000, 3C503 or 3C509B
 cards, or a 3C529 with BNC, which is a 3C509 for Micro Channel and puts the
 card in the PS/2 Model 50 (CPU=m50).  CARD is its name in 86Box
-(novell_ne1k, ne1k, novell_ne2k, ne2k, ne2k8, 3c503, 3c509b or 3c529), at
-I/O address PORT (hexadecimal) and interrupt
+(novell_ne1k, ne1k, novell_ne2k, ne2k, ne2k8, 3c503, wd8003e, 3c509b or
+3c529), at I/O address PORT (hexadecimal) and interrupt
 request IRQ, 300 and 3 if not given.  The 3C503's are 300 and 5: the
 system chooses IRQ 5 for the 3C503, and 86Box's card ignores the choice
 and uses its own setting.  The 3C503's memory is at 0xCC000.  The
@@ -865,6 +865,7 @@ class Telnet:
 NETCARDS = {"novell_ne1k": "Novell NE1000", "ne1k": "NE1000 Compatible",
             "novell_ne2k": "Novell NE2000", "ne2k": "NE2000 Compatible",
             "ne2k8": "NE2000 Compatible 8-bit", "3c503": "3Com EtherLink II",
+            "wd8003e": "Western Digital WD8003E",
             "3c509b": "3Com EtherLink III ISA (3C509B)",
             "3c529": "3Com EtherLink III MCA (3C529)"}
 NETPORTS = {"3c503": "300:5", "3c509b": "300:10",

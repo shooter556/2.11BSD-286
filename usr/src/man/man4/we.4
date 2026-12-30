@@ -1,0 +1,147 @@
+.\" Copyright (c) 1983 Regents of the University of California.
+.\" All rights reserved.  The Berkeley software License Agreement
+.\" specifies the terms and conditions for redistribution.
+.\"
+.\"	@(#)we.4	6.6 (2.11BSD) 2026/12/30
+.\"
+.TH WE 4 "December 30, 2026"
+.UC 2
+.SH NAME
+we \- Western Digital WD8003E Ethernet cards
+.SH SYNOPSIS
+.ft B
+.nf
+/sys/conf/PC:
+.ta .5i +\w'NWE  'u +\w'\fIwe_cards\fP  'u
+	NWE	\fIwe_cards\fP	# Western Digital WD8003E Ethernet
+.fi
+.DT
+.ft R
+.SH DESCRIPTION
+The
+.I we
+interface provides access to a 10 Mb/s Ethernet network through a
+Western Digital WD8003E card, the EtherCard Plus.
+.PP
+The driver looks for a card when the system starts, at I/O ports 0x300,
+0x280, 0x240 and 0x380, one of which the card's jumpers must choose.
+The card uses 32 ports.
+.PP
+The card has 8K of memory of its own, for the frames it sends and
+receives, which appears in the machine's memory.
+The driver chooses the address: the first of 0xD0000, 0xD4000, 0xD8000,
+0xDC000, 0xCC000 and 0xC8000 where there is nothing else.
+.PP
+The card's interrupt request (IRQ) line is set by jumpers.
+The driver has the card make a request, and so finds the line.
+IRQ 9 is the line called 2 on an 8-bit card.
+.PP
+The network is set up with
+.IR netsetup (8),
+which writes the interface's name,
+.IR we0 ,
+and its address in
+.IR /etc/rc.conf .
+.IR Ifconfig (8)
+shows and changes them while the system runs.
+.PP
+The
+.I we
+interface employs the address resolution protocol described in
+.IR arp (4)
+to dynamically map between Internet and Ethernet addresses on the local
+network.
+.SS "The IRQ and the memory's address"
+Two of the driver's variables set what it otherwise finds:
+.TP 8
+.B weirq
+the IRQ that the card's jumpers set.
+.TP
+.B wemem
+the address of the card's memory, a long.
+.PP
+Both are 0 in the kernel as it is supplied.
+They are changed in the kernel's file, with
+.IR adb (1),
+and are used from the next time the system starts.
+This has the driver use IRQ 5:
+.PP
+.nf
+.RS
+# cp /unix /unix.old
+# adb \-w /unix
+_weirq?w 5
+$q
+.RE
+.fi
+.PP
+If the new kernel does not start, type
+.B unix.old
+at the prompt of
+.IR boot (8).
+.SH "SEE ALSO"
+adb(1),
+arp(4),
+ec(4),
+ep(4),
+inet(4),
+intro(4),
+ne(4),
+networking(4),
+rc.conf(5),
+ifconfig(8),
+netsetup(8)
+.SH DIAGNOSTICS
+In these messages %d stands for a number, %x and %lx for a hexadecimal
+number and %s for the card's Ethernet address.
+.PP
+\fBwe%d at 0x%x irq %d: %s, 8K at 0x%lx\fR.
+The card was found, with the port, the IRQ, the Ethernet address and the
+address of the card's memory shown.
+After the IRQ,
+.B (not found)
+means that the driver could not find it and uses 3.
+Set
+.B weirq
+if that is wrong.
+.PP
+\fBwe at 0x%x: type 0x%x is not a WD8003E\fR.
+There is another card of the same family, such as a WD8003EB or a
+WD8013, which the driver does not support.
+.PP
+\fBwe at 0x%x: no memory found\fR.
+.br
+\fBwe at 0x%x: no memory at 0x%lx\fR.
+The card's memory does not hold what is written to it at any of the
+addresses above, or at the one that
+.B wemem
+gives, and the card is not used.
+.PP
+\fBwe%d: irq %d is taken\fR.
+Another driver has the card's IRQ, and the card is not used.
+Set the card's jumpers to another one.
+.PP
+\fBwe%d: interrupts lost: is irq %d right?\fR.
+The card has something to report but its interrupts do not arrive.
+The driver goes on without them, but slowly.
+.PP
+\fBwe%d: transmit failed\fR.
+.br
+\fBwe%d: transmit timed out\fR.
+The card did not send a frame, and the driver starts the card again.
+Check that the card is connected to the network.
+.PP
+.BR "we%d: can't handle af%d" .
+The interface was handed
+a message with addresses formatted in an unsuitable address
+family; the packet was dropped.
+.PP
+\fBno Ethernet card found\fR.
+No driver found a card.
+Check that the card's jumpers set one of the ports above.
+.SH BUGS
+No WD8003E has been tried in a real machine.
+The driver has been run only in an emulator.
+.PP
+The card receives only frames sent to its own address and to all
+machines, because the driver does not support multicast addresses.

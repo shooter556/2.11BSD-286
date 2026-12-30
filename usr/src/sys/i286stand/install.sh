@@ -50,7 +50,7 @@ echo "Press Enter to take the answer in brackets.  Your disk is not changed"
 echo "until you say so."
 echo ""
 from=d
-for i in ep0 ec0 ne0
+for i in ep0 ec0 we0 ne0
 do
 	if ifconfig $i > /dev/null 2>&1
 	then

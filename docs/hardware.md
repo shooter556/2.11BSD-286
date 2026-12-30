@@ -48,6 +48,7 @@ tried.
 | 3Com 3C529, for Micro Channel | `ep` | Emulator only | |
 | 3Com 3C503, 8-bit | `ec` | Emulator only | |
 | 3Com 3C503, 16-bit | `ec` | Not tried | |
+| Western Digital WD8003E | `we` | Emulator only | |
 
 Some PS/2s, such as the Model 50, have Micro Channel slots, which take
 only cards made for Micro Channel. The three such cards in the tables

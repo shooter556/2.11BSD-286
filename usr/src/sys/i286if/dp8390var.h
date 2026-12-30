@@ -1,6 +1,6 @@
 /*
  * What dp8390.c, the DP8390's own driver, shares with the drivers of the
- * cards built round one: if_ne.c and if_ec.c.  The card's driver finds
+ * cards built round one: if_ne.c, if_ec.c and if_we.c.  The card's driver finds
  * the card and fills in a dp_softc, with routines that move data between
  * the host and the card's buffer memory.  dp8390.c does the rest.
  */

@@ -23,7 +23,7 @@ cd /
 # anonymous user.
 hostname pc286
 echo "10.0.2.15 pc286" >> /etc/hosts
-for i in ep0 ec0 ne0; do ifconfig $i >/dev/null 2>&1 && break; done
+for i in ep0 ec0 we0 ne0; do ifconfig $i >/dev/null 2>&1 && break; done
 ifconfig $i inet 10.0.2.15 netmask 255.255.255.0 up
 route add default 10.0.2.2 1 >/dev/null
 cat >> /etc/inetd.conf <<END

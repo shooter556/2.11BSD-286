@@ -42,8 +42,8 @@ only make sense on a PDP-11 are left out.
   on an XT-IDE or XT-CF card, or a SCSI disk on an Adaptec AHA-1540/1542.
 
 You can also use a network card (an NE1000/NE2000 or compatible, a 3Com
-3C503 or a 3Com 3C509), a SCSI tape drive, a PS/2 or serial mouse for
-copying and pasting text, and a 287 math coprocessor. You don't need a
+3C503 or 3C509, or a Western Digital WD8003E), a SCSI tape drive, a PS/2
+or serial mouse for copying and pasting text, and a 287 math coprocessor. You don't need a
 network card to install the system, because it also comes on diskettes.
 
 [Hardware](docs/hardware.md) lists the cards and machines that people

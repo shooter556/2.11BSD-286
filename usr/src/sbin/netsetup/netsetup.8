@@ -76,12 +76,14 @@ not asked for.
 .I Netsetup
 takes the first that the system has of
 .BR ep0 ,
-.B ec0
+.BR ec0 ,
+.B we0
 and
 .BR ne0 ;
 see
 .IR ep (4),
-.IR ec (4)
+.IR ec (4),
+.IR we (4)
 and
 .IR ne (4).
 .PP
@@ -145,6 +147,7 @@ and asks for the hostname alone when it installs from diskettes.
 ec(4),
 ep(4),
 ne(4),
+we(4),
 hosts(5),
 rc.conf(5),
 resolver(5),

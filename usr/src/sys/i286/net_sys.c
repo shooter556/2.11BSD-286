@@ -27,6 +27,7 @@
 #include "ep.h"
 #include "ec.h"
 #include "ne.h"
+#include "we.h"
 #include "sl.h"
 
 int	soaccept(), sogetnam(), sogetpeer(), putchar();
@@ -44,8 +45,9 @@ netsethz(ticks)
  * Called once by the kernel as it starts (init_main.c).  The Ethernet
  * cards are looked for in this order: the 3C509, which is found without
  * touching any card's ports; then the 3C503, whose probe only reads
- * until it has seen the card's gate array; then the NE1000 and NE2000,
- * whose probe writes to the ports it tries.
+ * until it has seen the card's gate array; then the WD8003E, whose probe
+ * only reads until it has seen the card's address PROM; then the NE1000
+ * and NE2000, whose probe writes to the ports it tries.
  */
 netstart()
 {
@@ -62,10 +64,13 @@ netstart()
 #if NEC > 0
 	n += ecattach();
 #endif
+#if NWE > 0
+	n += weattach();
+#endif
 #if NNE > 0
 	n += neattach();
 #endif
-#if NEP + NEC + NNE > 0
+#if NEP + NEC + NNE + NWE > 0
 	if (n == 0)
 		printf("no Ethernet card found\n");
 #endif

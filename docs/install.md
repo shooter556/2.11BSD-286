@@ -8,7 +8,7 @@ emulators, or on a real 286. Pick the method that matches your machine:
 | 86Box | [In 86Box](#in-86box) |
 | QEMU | [In QEMU](#in-qemu) |
 | Adaptec AHA-1540/1542/1640 with a SCSI disk, ZuluSCSI or BlueSCSI | [On a SCSI disk](#on-a-scsi-disk) |
-| NE1000/NE2000, 3C503, 3C509 or 3C529 network card, any disk | [Over the network](#over-the-network) |
+| NE1000/NE2000, 3C503, WD8003E, 3C509 or 3C529 network card, any disk | [Over the network](#over-the-network) |
 | No network card, any disk | [From diskettes](#from-diskettes) |
 
 The files for all of them are on the [Releases](../../../releases) page.
@@ -85,7 +85,7 @@ Channel slots.
 
 Requires:
 
-- an NE1000/NE2000 or clone, or a 3Com 3C503, 3C509 or 3C529. On a
+- an NE1000/NE2000 or clone, a 3Com 3C503, 3C509 or 3C529, or a WD8003E. On a
   3C503, turn on the shared memory with the card's jumpers. For a 3C529,
   first set up the card with the PS/2's Reference Diskette.
 - at least 2 MB of RAM. The install has been tested with 2 MB and 4 MB,
@@ -162,7 +162,8 @@ You can also do the same install with 2.11BSD's own commands, typed at
 the diskette's `#` prompt. The commands below are for an NE1000/NE2000
 and an IDE, MFM or RLL disk. For other hardware, change them like this:
 
-- For a 3C509 or 3C529, type `ep0` instead of `ne0`. For a 3C503, type `ec0`.
+- For a 3C509 or 3C529, type `ep0` instead of `ne0`. For a 3C503, type `ec0`,
+  and for a WD8003E, `we0`.
 - For a SCSI disk, type `sd0` instead of `wd0`. Before `umount`, also
   change `wd0` to `sd0` in `/mnt/etc/fstab`.
 

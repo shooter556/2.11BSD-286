@@ -6,7 +6,8 @@
 #include "ne.h"
 #include "ec.h"
 #include "ep.h"
-#if NNE + NEC + NEP > 0
+#include "we.h"
+#if NNE + NEC + NEP + NWE > 0
 
 #include "param.h"
 #include "mbuf.h"
