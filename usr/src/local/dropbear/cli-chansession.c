@@ -260,7 +260,7 @@ void cli_chansess_winchange() {
 		if (channel != NULL && channel->type == &clichansess) {
 			CHECKCLEARTOWRITE();
 			buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_REQUEST);
-			buf_putint(ses.writepayload, channel->remotechan);
+			buf_putint32(ses.writepayload, channel->remotechan);
 			buf_putstring(ses.writepayload, "window-change", 13);
 			buf_putbyte(ses.writepayload, 0); /* FALSE says the spec */
 			put_winsize();

@@ -26,7 +26,7 @@
 #include "dbutil.h"
 #include "circbuffer.h"
 
-#define MAX_CBUF_SIZE 100000000
+#define MAX_CBUF_SIZE 16384
 
 circbuffer * cbuf_new(unsigned int size) {
 

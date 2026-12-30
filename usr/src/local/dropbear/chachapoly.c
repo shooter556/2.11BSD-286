@@ -35,7 +35,7 @@
 #define POLY1305_KEY_LEN 32
 #define POLY1305_TAG_LEN 16
 
-static const struct ltc_cipher_descriptor dummy = {.name = NULL};
+static const struct ltc_cipher_descriptor dummy = {NULL};
 
 static const struct dropbear_hash dropbear_chachapoly_mac =
 	{NULL, POLY1305_KEY_LEN, POLY1305_TAG_LEN};
@@ -68,7 +68,7 @@ static int dropbear_chachapoly_start(int UNUSED(cipher), const unsigned char* UN
 	return CRYPT_OK;
 }
 
-static int dropbear_chachapoly_crypt(unsigned int seq,
+static int dropbear_chachapoly_crypt(uint32_t seq,
 			const unsigned char *in, unsigned char *out,
 			unsigned long len, unsigned long taglen,
 			dropbear_chachapoly_state *state, int direction) {
@@ -82,7 +82,8 @@ static int dropbear_chachapoly_crypt(unsigned int seq,
 		return CRYPT_ERROR;
 	}
 
-	STORE64H((uint64_t)seq, seqbuf);
+	memset(seqbuf, 0, 4);
+	STORE32H(seq, seqbuf + 4);
 	chacha_ivctr64(&state->chacha, seqbuf, sizeof(seqbuf), 0);
 	if ((err = chacha_keystream(&state->chacha, key, sizeof(key))) != CRYPT_OK) {
 		return err;
@@ -116,10 +117,11 @@ static int dropbear_chachapoly_crypt(unsigned int seq,
 	return CRYPT_OK;
 }
 
-static int dropbear_chachapoly_getlength(unsigned int seq,
+static int dropbear_chachapoly_getlength(uint32_t seq,
 			const unsigned char *in, unsigned int *outlen,
 			unsigned long len, dropbear_chachapoly_state *state) {
 	unsigned char seqbuf[8], buf[4];
+	uint32_t plen;
 	int err;
 
 	TRACE2(("enter dropbear_chachapoly_getlength"))
@@ -128,13 +130,16 @@ static int dropbear_chachapoly_getlength(unsigned int seq,
 		return CRYPT_ERROR;
 	}
 
-	STORE64H((uint64_t)seq, seqbuf);
+	memset(seqbuf, 0, 4);
+	STORE32H(seq, seqbuf + 4);
 	chacha_ivctr64(&state->header, seqbuf, sizeof(seqbuf), 0);
 	if ((err = chacha_crypt(&state->header, in, sizeof(buf), buf)) != CRYPT_OK) {
 		return err;
 	}
 
-	LOAD32H(*outlen, buf);
+	LOAD32H(plen, buf);
+	/* 80286: too long for 16 bits is too long for a packet */
+	*outlen = plen > 0xffffUL ? 0xffff : (unsigned int)plen;
 
 	TRACE2(("leave dropbear_chachapoly_getlength"))
 	return CRYPT_OK;

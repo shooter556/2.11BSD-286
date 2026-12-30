@@ -51,63 +51,31 @@ static void apply_config_settings(const char* cli_host_arg);
 
 static void printhelp() {
 
+	/* 80286: without #if inside the string.  The compiler does not join
+	 * strings across the line number that cpp writes after a long #if */
 	fprintf(stderr, "Dropbear SSH client v%s https://matt.ucc.asn.au/dropbear/dropbear.html\n"
-#if DROPBEAR_CLI_MULTIHOP
-					"Usage: %s [options] [user@]host[/port][,[user@]host/port],...] [command]\n"
-#else
-					"Usage: %s [options] [user@]host[/port] [command]\n"
-#endif
-					"-p <remoteport>\n"
-					"-l <username>\n"
-					"-t    Allocate a pty\n"
-					"-T    Don't allocate a pty\n"
-					"-N    Don't run a remote command\n"
-					"-f    Run in background after auth\n"
-					"-q    quiet, don't show remote banner\n"
-					"-y    Always accept remote host key if unknown\n"
-					"-y -y Don't perform any remote host key checking (caution)\n"
-					"-s    Request a subsystem (use by external sftp)\n"
-					"-o option     Set option in OpenSSH-like format ('-o help' to list options)\n"
-#if DROPBEAR_CLI_PUBKEY_AUTH
-					"-i <identityfile>   (multiple allowed, default %s)\n"
-#endif
-#if DROPBEAR_CLI_AGENTFWD
-					"-A    Enable agent auth forwarding\n"
-#endif
-#if DROPBEAR_CLI_LOCALTCPFWD
-					"-L <[listenaddress:]listenport:remotehost:remoteport> Local port forwarding\n"
-					"-g    Allow remote hosts to connect to forwarded ports\n"
-#endif
-#if DROPBEAR_CLI_REMOTETCPFWD
-					"-R <[listenaddress:]listenport:remotehost:remoteport> Remote port forwarding\n"
-#endif
-					"-W <receive_window_buffer> (default %d, larger may be faster, max 10MB)\n"
-					"-K <keepalive>  (0 is never, default %d)\n"
-					"-I <idle_timeout>  (0 is never, default %d)\n"
-					"-M <max_duration>  (0 is off, default %d, in seconds)\n"
-					"-z    disable QoS\n"
-#if DROPBEAR_CLI_NETCAT
-					"-B <endhost:endport> Netcat-alike forwarding\n"
-#endif
-#if DROPBEAR_CLI_PROXYCMD
-					"-J <proxy_program> Use program pipe rather than TCP connection\n"
-#endif
-#if DROPBEAR_USER_ALGO_LIST
-					"-c <cipher list> Specify preferred ciphers ('-c help' to list options)\n"
-					"-m <MAC list> Specify preferred MACs for packet verification (or '-m help')\n"
-#endif
-					"-b    [bind_address][:bind_port]\n"
-					"-Q    <algo>   Print supported algorithms, or -Q help\n"
-					"-V    Version\n"
-#if DEBUG_TRACE
-					"-v    verbose (repeat for more verbose)\n"
-#endif
-					,DROPBEAR_VERSION, cli_opts.progname,
-#if DROPBEAR_CLI_PUBKEY_AUTH
-					DROPBEAR_DEFAULT_CLI_AUTHKEY,
-#endif
-					DEFAULT_RECV_WINDOW, DEFAULT_KEEPALIVE, DEFAULT_IDLE_TIMEOUT,
-					DEFAULT_MAX_DURATION);
+			"Usage: %s [options] [user@]host[/port] [command]\n"
+			"-p <remoteport>\n"
+			"-l <username>\n"
+			"-t    Allocate a pty\n"
+			"-T    Don't allocate a pty\n"
+			"-N    Don't run a remote command\n"
+			"-f    Run in background after auth\n", DROPBEAR_VERSION, cli_opts.progname);
+	fprintf(stderr, "-q    quiet, don't show remote banner\n"
+			"-y    Always accept remote host key if unknown\n"
+			"-y -y Don't perform any remote host key checking (caution)\n"
+			"-s    Request a subsystem (use by external sftp)\n"
+			"-o option     Set option in OpenSSH-like format ('-o help' to list options)\n"
+			"-i <identityfile>   (multiple allowed, default %s)\n", DROPBEAR_DEFAULT_CLI_AUTHKEY);
+	fprintf(stderr, "-W <receive_window_buffer> (default %d, larger may be faster, max %d)\n"
+			"-K <keepalive>  (0 is never, default %d)\n"
+			"-I <idle_timeout>  (0 is never, default %d)\n",
+			DEFAULT_RECV_WINDOW, MAX_RECV_WINDOW, DEFAULT_KEEPALIVE, DEFAULT_IDLE_TIMEOUT);
+	fprintf(stderr, "-M <max_duration>  (0 is off, default %d, in seconds)\n"
+			"-z    disable QoS\n"
+			"-b    [bind_address][:bind_port]\n"
+			"-Q    <algo>   Print supported algorithms, or -Q help\n"
+			"-V    Version\n", DEFAULT_MAX_DURATION);
 
 }
 
@@ -994,36 +962,16 @@ static void add_extendedopt(const char* origstr) {
 	const char *optstr = origstr;
 
 	if (strcmp(origstr, "help") == 0) {
-		dropbear_log(LOG_INFO, "Available options:\n"
+		fputs("Available options:\n"
 			"\tBatchMode\n"
 			"\tBindAddress\n"
-#ifndef DISABLE_ZLIB
-			"\tCompression\n"
-#endif
 			"\tDisableTrivialAuth\n"
-#if DROPBEAR_CLI_ANYTCPFWD
-			"\tExitOnForwardFailure\n"
-#endif
-#if DROPBEAR_CLI_AGENTFWD
-			"\tForwardAgent\n"
-#endif
-#if DROPBEAR_CLI_LOCALTCPFWD
-			"\tGatewayPorts\n"
-#endif
-#if DROPBEAR_CLI_PUBKEY_AUTH
 			"\tIdentityFile\n"
-#endif
 			"\tPasswordAuthentication\n"
 			"\tPort\n"
-#if DROPBEAR_CLI_PROXYCMD
-			"\tProxyCommand\n"
-#endif
 			"\tServerAliveInterval\n"
 			"\tStrictHostKeyChecking\n"
-#ifndef DISABLE_SYSLOG
-			"\tUseSyslog\n"
-#endif
-		);
+			"\tUseSyslog\n", stdout);
 		exit(EXIT_SUCCESS);
 	}
 

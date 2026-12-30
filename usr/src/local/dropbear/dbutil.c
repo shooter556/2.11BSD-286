@@ -74,9 +74,10 @@ static void generic_dropbear_exit(int exitcode, const char* format,
 static void generic_dropbear_log(int priority, const char* format, 
 		va_list param);
 
-void (*_dropbear_exit)(int exitcode, const char* format, va_list param) ATTRIB_NORETURN
+/* 80286: the compiler takes no names for the arguments here */
+void (*_dropbear_exit)(int, const char*, va_list) ATTRIB_NORETURN
 						= generic_dropbear_exit;
-void (*_dropbear_log)(int priority, const char* format, va_list param)
+void (*_dropbear_log)(int, const char*, va_list)
 						= generic_dropbear_log;
 
 #if DEBUG_TRACE
@@ -568,7 +569,7 @@ int buf_writefile(buffer * buf, const char * filename, int skip_exist) {
 	int ret = DROPBEAR_FAILURE;
 	int fd = -1;
 
-	fd = open(filename, O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW,
+	fd = open(filename, O_RDWR | O_CREAT | O_EXCL,
 		S_IRUSR | S_IWUSR);
 	if (fd < 0) {
 		/* If generating keys on connection (skip_exist) it's OK to get EEXIST
@@ -658,7 +659,8 @@ void setnonblocking(int fd) {
 }
 
 void disallow_core() {
-	struct rlimit lim = {0};
+	struct rlimit lim;
+	memset(&lim, 0, sizeof(lim));
 	if (getrlimit(RLIMIT_CORE, &lim) < 0) {
 		TRACE(("getrlimit(RLIMIT_CORE) failed"));
 	}

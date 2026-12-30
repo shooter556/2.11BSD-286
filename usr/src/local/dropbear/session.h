@@ -143,7 +143,7 @@ struct sshsession {
 						passed to packet processing functions positioned past
 						that, see payload_beginning */
 	unsigned int payload_beginning;
-	unsigned int transseq, recvseq; /* Sequence IDs */
+	uint32_t transseq, recvseq; /* Sequence IDs */
 
 	/* Packet-handling flags */
 	const packettype * packettypes; /* Packet handler mappings for this

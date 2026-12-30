@@ -373,7 +373,7 @@ void packet_queue_to_iovec(const struct Queue *queue, struct iovec *iov, unsigne
 	#elif defined(__sgi)
 		#define IOV_MAX 512 
 	#else 
-		#define IOV_MAX UIO_MAXIOV
+		#define IOV_MAX 16
 	#endif
 #endif
 

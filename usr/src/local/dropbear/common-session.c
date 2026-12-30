@@ -597,10 +597,10 @@ static void checktimeouts() {
 }
 
 static void update_timeout(long limit, time_t now, time_t last_event, long * timeout) {
-	TRACE2(("update_timeout limit %ld, now %llu, last %llu, timeout %ld",
+	TRACE2(("update_timeout limit %ld, now %lu, last %lu, timeout %ld",
 		limit,
-		(unsigned long long)now,
-		(unsigned long long)last_event, *timeout))
+		(unsigned long)now,
+		(unsigned long)last_event, *timeout))
 	if (last_event > 0 && limit > 0) {
 		*timeout = MIN(*timeout, MAX(0, limit - elapsed(now, last_event)));
 		TRACE2(("new timeout %ld", *timeout))

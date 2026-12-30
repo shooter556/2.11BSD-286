@@ -31,8 +31,9 @@
 /* Prevent integer overflows when incrementing buffer position/length.
  * Calling functions should check arguments first, but this provides a
  * backstop */
-#define BUF_MAX_INCR 1000000000
-#define BUF_MAX_SIZE 1000000000
+/* 80286: an unsigned int has 16 bits, and two of these must not wrap around */
+#define BUF_MAX_INCR 32767
+#define BUF_MAX_SIZE 32767
 
 /* avoid excessively large numbers, > ~8192 bits */
 #define BUF_MAX_MPINT (8240 / 8)
@@ -268,17 +269,29 @@ void buf_eatstring(buffer *buf) {
 	buf_incrpos( buf, buf_getint(buf) );
 }
 
-/* Get an uint32 from the buffer and increment the pos */
+/* 80286: get a length or a small number.  One that does not fit in the 16 bits of an
+ * unsigned int comes out as the largest, which is too long for everything */
 unsigned int buf_getint(buffer* buf) {
-	unsigned int ret;
+	uint32_t v = buf_getint32(buf);
+
+	return v > 0xffffUL ? 0xffff : (unsigned int)v;
+}
+
+/* Get an uint32 from the buffer and increment the pos */
+uint32_t buf_getint32(buffer* buf) {
+	uint32_t ret;
 
 	LOAD32H(ret, buf_getptr(buf, 4));
 	buf_incrpos(buf, 4);
 	return ret;
 }
 
+void buf_putint(buffer* buf, unsigned int val) {
+	buf_putint32(buf, (uint32_t)val);
+}
+
 /* put a 32bit uint into the buffer, incr bufferlen & pos if required */
-void buf_putint(buffer* buf, int unsigned val) {
+void buf_putint32(buffer* buf, uint32_t val) {
 
 	STORE32H(val, buf_getwriteptr(buf, 4));
 	buf_incrwritepos(buf, 4);

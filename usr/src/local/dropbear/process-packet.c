@@ -178,7 +178,7 @@ static void recv_unimplemented() {
 	buf_putbyte(ses.writepayload, SSH_MSG_UNIMPLEMENTED);
 	/* the decryption routine increments the sequence number, we must
 	 * decrement */
-	buf_putint(ses.writepayload, ses.recvseq - 1);
+	buf_putint32(ses.writepayload, ses.recvseq - 1);
 
 	encrypt_packet();
 }

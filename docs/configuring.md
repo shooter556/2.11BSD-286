@@ -220,6 +220,35 @@ http_proxy = http://192.168.0.10:8080/
 After that, `wget https://...` fetches through the proxy. [wget's
 notes](../usr/src/local/wget/README.286) say more.
 
+## Logging in to another machine
+
+`ssh` logs in to another machine over an encrypted connection, or runs a
+command there. Install it with `pkg install dropbear`.
+
+```sh
+ssh jim@192.168.0.10
+```
+
+The first time, `ssh` shows the fingerprint of the other machine's key
+and asks whether to go on. Compare the fingerprint with the machine's
+own. On most systems `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`
+prints it there.
+
+To log in without a password, make a key, and add its public half to the
+other machine's list:
+
+```sh
+mkdir ~/.ssh
+chmod 700 ~/.ssh
+dropbearkey -t ed25519 -f ~/.ssh/id_dropbear
+ssh jim@192.168.0.10 'cat >> .ssh/authorized_keys' < ~/.ssh/id_dropbear.pub
+```
+
+A login takes about 6 seconds on a 25 MHz 286. Just after the system has
+started, `ssh` may wait for random numbers: type something at the
+keyboard. There is no server, so other machines can't log in to this one
+with `ssh`. `man ssh` lists the options.
+
 ## Chatting on IRC
 
 `tinyirc` is a client for IRC, a network of chat channels. Install it with

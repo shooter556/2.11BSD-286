@@ -150,6 +150,7 @@ PACKAGES = [
     ('welcome', 'welcome, a banner for logging in'),
     ('wget', 'wget, which fetches files over HTTP and FTP'),
     ('tinyirc', 'tinyirc, an IRC client'),
+    ('dropbear', 'ssh, which logs in to other machines, and dropbearkey'),
 ]
 
 
@@ -323,6 +324,7 @@ RULES = [
                      'mwrite')),
     ('zmodem', ['usr/local/crc', 'usr/local/rb', 'usr/local/sb']),
     ('wget', ['usr/local/wget', 'usr/local/lib/wget', 'etc/wgetrc']),
+    ('dropbear', files('usr/local', 'dbclient', 'dropbearkey', 'ssh')),
     ('base-sudo', files('usr/local', 'sudo', 'sudoedit', 'visudo') +
      ['etc/sudoers', 'etc/sudoers.d']),
     # what the directories hold otherwise
@@ -428,7 +430,7 @@ SRC_RULES = [(pkg, ['usr/src/' + p for p in patterns]) for pkg, patterns in [
     ('src-rcs', ['new/rcs']),
     ('src-pkg', ['local/pkg']),
 ] + [('src-' + name, ['local/' + name]) for name in (
-    'afio', 'bench', 'cxref', 'ddd', 'gzip', 'less', 'mtools', 'qterm', 'sudo',
+    'afio', 'bench', 'cxref', 'ddd', 'dropbear', 'gzip', 'less', 'mtools', 'qterm', 'sudo',
     'tinyirc', 've', 'welcome', 'wget', 'zmodem')] + [
     # crt is the C library's, but the kernel and the boot programs are built
     # from its long arithmetic too, and src-kernel must build alone.

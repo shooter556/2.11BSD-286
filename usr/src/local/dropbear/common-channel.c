@@ -36,7 +36,7 @@
 #include "runopts.h"
 #include "netio.h"
 
-static void send_msg_channel_open_failure(unsigned int remotechan, int reason,
+static void send_msg_channel_open_failure(uint32_t remotechan, int reason,
 		const char *text, const char *lang);
 static void send_msg_channel_open_confirmation(const struct Channel* channel,
 		unsigned int recvwindow, 
@@ -103,9 +103,9 @@ void chancleanup() {
 /* If remotechan, transwindow and transmaxpacket are not known (for a new
  * outgoing connection, with them to be filled on confirmation), they should
  * all be set to 0 */
-static struct Channel* newchannel(unsigned int remotechan, 
+static struct Channel* newchannel(uint32_t remotechan, 
 		const struct ChanType *type, 
-		unsigned int transwindow, unsigned int transmaxpacket) {
+		uint32_t transwindow, unsigned int transmaxpacket) {
 
 	struct Channel * newchan;
 	unsigned int i, j;
@@ -380,7 +380,7 @@ static void send_msg_channel_close(struct Channel *channel) {
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_CLOSE);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 
 	encrypt_packet();
 
@@ -399,7 +399,7 @@ static void send_msg_channel_eof(struct Channel *channel) {
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_EOF);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 
 	encrypt_packet();
 
@@ -726,7 +726,7 @@ static void send_msg_channel_data(struct Channel *channel, int isextended) {
 
 	buf_putbyte(ses.writepayload, 
 			isextended ? SSH_MSG_CHANNEL_EXTENDED_DATA : SSH_MSG_CHANNEL_DATA);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 	if (isextended) {
 		buf_putint(ses.writepayload, SSH_EXTENDED_DATA_STDERR);
 	}
@@ -858,11 +858,11 @@ void common_recv_msg_channel_data(struct Channel *channel, int fd,
 void recv_msg_channel_window_adjust() {
 
 	struct Channel * channel;
-	unsigned int incr, newwin;
+	uint32_t incr, newwin;
 	
 	channel = getchannel();
 	
-	incr = buf_getint(ses.payload);
+	incr = buf_getint32(ses.payload);
 	TRACE(("received window increment %u", incr))
 	
 	newwin = channel->transwindow + incr;
@@ -870,7 +870,7 @@ void recv_msg_channel_window_adjust() {
 		/* Integer overflow, clamp it at maximum.
 		 * Behaviour may be unexpected, senders MUST NOT overflow per rfc4254. */
 		TRACE(("overflow window, prev %u", channel->transwindow));
-		newwin = 0xffffffff;
+		newwin = 0xffffffffUL;
 	}
 	channel->transwindow = newwin;
 }
@@ -884,7 +884,7 @@ static void send_msg_channel_window_adjust(const struct Channel* channel,
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_WINDOW_ADJUST);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 	buf_putint(ses.writepayload, incr);
 
 	encrypt_packet();
@@ -895,7 +895,8 @@ void recv_msg_channel_open() {
 
 	char *type;
 	unsigned int typelen;
-	unsigned int remotechan, transwindow, transmaxpacket;
+	uint32_t remotechan, transwindow;
+	unsigned int transmaxpacket;
 	struct Channel *channel;
 	const struct ChanType **cp;
 	const struct ChanType *chantype;
@@ -908,8 +909,8 @@ void recv_msg_channel_open() {
 	/* get the packet contents */
 	type = buf_getstring(ses.payload, &typelen);
 
-	remotechan = buf_getint(ses.payload);
-	transwindow = buf_getint(ses.payload);
+	remotechan = buf_getint32(ses.payload);
+	transwindow = buf_getint32(ses.payload);
 	transmaxpacket = buf_getint(ses.payload);
 	transmaxpacket = MIN(transmaxpacket, TRANS_MAX_PAYLOAD_LEN);
 	transmaxpacket = MAX(transmaxpacket, 1);
@@ -989,7 +990,7 @@ void send_msg_channel_failure(const struct Channel *channel) {
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_FAILURE);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 
 	encrypt_packet();
 	TRACE(("leave send_msg_channel_failure"))
@@ -1006,7 +1007,7 @@ void send_msg_channel_success(const struct Channel *channel) {
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_SUCCESS);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 
 	encrypt_packet();
 	TRACE(("leave send_msg_channel_success"))
@@ -1014,14 +1015,14 @@ void send_msg_channel_success(const struct Channel *channel) {
 
 /* Send a channel open failure message, with a corresponding reason
  * code (usually resource shortage or unknown chan type) */
-static void send_msg_channel_open_failure(unsigned int remotechan, 
+static void send_msg_channel_open_failure(uint32_t remotechan, 
 		int reason, const char *text, const char *lang) {
 
 	TRACE(("enter send_msg_channel_open_failure"))
 	CHECKCLEARTOWRITE();
 	
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_OPEN_FAILURE);
-	buf_putint(ses.writepayload, remotechan);
+	buf_putint32(ses.writepayload, remotechan);
 	buf_putint(ses.writepayload, reason);
 	buf_putstring(ses.writepayload, text, strlen(text));
 	buf_putstring(ses.writepayload, lang, strlen(lang));
@@ -1040,7 +1041,7 @@ static void send_msg_channel_open_confirmation(const struct Channel* channel,
 	CHECKCLEARTOWRITE();
 
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_OPEN_CONFIRMATION);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 	buf_putint(ses.writepayload, channel->index);
 	buf_putint(ses.writepayload, recvwindow);
 	buf_putint(ses.writepayload, recvmaxpacket);
@@ -1150,8 +1151,8 @@ void recv_msg_channel_open_confirmation() {
 	}
 	channel->await_open = 0;
 
-	channel->remotechan =  buf_getint(ses.payload);
-	channel->transwindow = buf_getint(ses.payload);
+	channel->remotechan =  buf_getint32(ses.payload);
+	channel->transwindow = buf_getint32(ses.payload);
 	channel->transmaxpacket = buf_getint(ses.payload);
 	channel->transmaxpacket = MIN(channel->transmaxpacket, TRANS_MAX_PAYLOAD_LEN);
 	channel->transmaxpacket = MAX(channel->transmaxpacket, 1);
@@ -1223,7 +1224,7 @@ void start_send_channel_request(const struct Channel *channel,
 
 	CHECKCLEARTOWRITE();
 	buf_putbyte(ses.writepayload, SSH_MSG_CHANNEL_REQUEST);
-	buf_putint(ses.writepayload, channel->remotechan);
+	buf_putint32(ses.writepayload, channel->remotechan);
 
 	buf_putstring(ses.writepayload, type, strlen(type));
 

@@ -958,7 +958,9 @@
 /usr/local/bench f 755 0.0
 /usr/local/crc f 755 0.0
 /usr/local/cxref f 755 0.0
+/usr/local/dbclient f 755 0.0 = /usr/local/dbclient
 /usr/local/ddd f 755 0.0
+/usr/local/dropbearkey f 755 0.0
 /usr/local/gunzip f 755 0.0 = /usr/local/gunzip
 /usr/local/gzcat f 755 0.0 = /usr/local/gunzip
 /usr/local/gzip f 755 0.0
@@ -978,7 +980,9 @@
 /usr/local/man/cat1/bench.0 f 444 0.10
 /usr/local/man/cat1/crc.0 f 444 0.0
 /usr/local/man/cat1/cxref.0 f 444 0.0
+/usr/local/man/cat1/dbclient.0 f 444 0.10 = /usr/local/man/cat1/dbclient.0
 /usr/local/man/cat1/ddd.0 f 444 0.10
+/usr/local/man/cat1/dropbearkey.0 f 444 0.10
 /usr/local/man/cat1/gunzip.0 f 444 0.10 = /usr/local/man/cat1/gunzip.0
 /usr/local/man/cat1/gzcat.0 f 444 0.10 = /usr/local/man/cat1/gunzip.0
 /usr/local/man/cat1/gzip.0 f 444 0.10 = /usr/local/man/cat1/gunzip.0
@@ -1003,6 +1007,7 @@
 /usr/local/man/cat1/rx.0 f 444 0.0 = /usr/local/man/cat1/rb.0
 /usr/local/man/cat1/rz.0 f 444 0.0 = /usr/local/man/cat1/rb.0
 /usr/local/man/cat1/sb.0 f 444 0.10 = /usr/local/man/cat1/sb.0
+/usr/local/man/cat1/ssh.0 f 444 0.10 = /usr/local/man/cat1/dbclient.0
 /usr/local/man/cat1/sx.0 f 444 0.10 = /usr/local/man/cat1/sb.0
 /usr/local/man/cat1/sz.0 f 444 0.10 = /usr/local/man/cat1/sb.0
 /usr/local/man/cat1/tinyirc.0 f 444 0.10
@@ -1038,6 +1043,7 @@
 /usr/local/rx f 755 0.0 = /usr/local/rb
 /usr/local/rz f 755 0.0 = /usr/local/rb
 /usr/local/sb f 755 0.0 = /usr/local/sb
+/usr/local/ssh f 755 0.0 = /usr/local/dbclient
 /usr/local/sudo f 4111 0.0 = /usr/local/sudo
 /usr/local/sudoedit f 4111 0.0 = /usr/local/sudo
 /usr/local/sx f 755 0.0 = /usr/local/sb

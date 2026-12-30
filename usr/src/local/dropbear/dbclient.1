@@ -1,0 +1,155 @@
+.\"	dbclient.1: the 286 port's own, for Dropbear 2026.95
+.\"
+.TH DBCLIENT 1 "December 30, 2026"
+.UC 4
+.SH NAME
+dbclient, ssh \- log in to another machine, or run a command there, with SSH
+.SH SYNOPSIS
+.B ssh
+[
+.I options
+] [\fIuser\fP@]\fIhost\fP
+[
+.I command
+]
+.SH DESCRIPTION
+.I Dbclient
+is the client of Dropbear SSH, and
+.I ssh
+is another name for it.
+It logs in to
+.I host
+as
+.IR user ,
+or under your own login name, over a connection that others on the
+network can neither read nor change.
+With a
+.IR command ,
+it runs the command there instead, with its input, output and exit
+status.
+.PP
+The first time you connect to a machine,
+.I ssh
+shows the fingerprint of the machine's key and asks whether to go on.
+Compare it with the one that the machine's owner gives you.
+.I Ssh
+then keeps the key in
+.IR ~/.ssh/known_hosts ,
+and refuses to connect if the machine ever has another.
+.PP
+.I Ssh
+tries the key in
+.IR ~/.ssh/id_dropbear ,
+which
+.IR dropbearkey (1)
+makes, and then asks for a password.
+.PP
+While you are logged in, a line that is only
+.B ~.
+ends the connection.
+.SH OPTIONS
+.TP
+.BI \-p " port"
+The port to connect to, in place of 22.
+.TP
+.BI \-l " user"
+The user to log in as.
+.TP
+.BI \-i " file"
+Log in with the key in
+.IR file .
+This can be given more than once.
+.TP
+.B \-t
+Have a terminal for the command, such as an editor, there.
+.TP
+.B \-T
+Have none.
+.TP
+.B \-N
+Run no command.
+.TP
+.B \-f
+Go into the background once logged in.
+.TP
+.B \-y
+Accept a machine's key that is not known yet, without asking.
+Given twice, no machine's key is checked at all, so that any machine can
+pass for the one you mean.
+.TP
+.B \-q
+Do not show what the machine says before the login.
+.TP
+.B \-s
+The
+.I command
+is the name of a subsystem.
+.TP
+.BI \-b " address" \fR[\fP: port \fR]\fP
+Connect from this address.
+.TP
+.BI \-K " seconds"
+Send something this often when there is nothing else to send.
+The connection ends when three in a row have had no answer.
+.TP
+.BI \-I " seconds"
+End the connection when nothing has been sent or received for so long.
+.TP
+.BI \-M " seconds"
+End the connection after so long.
+.TP
+.BI \-W " bytes"
+How much the machine may send before it must wait, 8192 unless given and
+at most 16384.
+.TP
+.BI \-o " option" = value
+Set an option by the name that OpenSSH has for it.
+.B \-o help
+lists them.
+.TP
+.BI \-Q " kind"
+List the algorithms of a kind:
+.BR kex ,
+.BR sig ,
+.BR cipher ,
+.B mac
+or
+.BR compress .
+.TP
+.B \-V
+Print the version.
+.SH FILES
+.ta 2.5i
+~/.ssh/known_hosts	the keys of the machines you have connected to
+.br
+~/.ssh/id_dropbear	your own key
+.br
+/dev/urandom	random numbers
+.SH SEE ALSO
+dropbearkey(1), rlogin(1C), telnet(1C), random(4)
+.SH AUTHOR
+Matt Johnston and others.
+The changes for this system are described in README.286 beside its
+source.
+.SH DIAGNOSTICS
+.I Waiting for kernel randomness to be initialised
+means that the system has just started, and has not seen enough yet to
+make random numbers from.
+Type something at the keyboard.
+.SH BUGS
+A login takes about 6 seconds on a 25 MHz 286, and over 20 on a 10 MHz
+one.
+.PP
+There is one algorithm of each kind: curve25519-sha256, ssh-ed25519 and
+chacha20-poly1305@openssh.com.
+Some old servers have none of them, and some have no ed25519 key.
+.PP
+There is no forwarding of ports or of an agent, no compression, and no
+.IR scp .
+To copy a file, use
+.br
+.ti +5
+ssh host 'cat > file' < file
+.PP
+The console does not have UTF-8, which the shells of other systems often
+write.

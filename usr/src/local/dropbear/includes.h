@@ -124,7 +124,7 @@
 #endif
 
 #ifdef HAVE_SYS_RANDOM_H
-#include <sys/random.h>
+#include "bsd/random.h"
 #endif
 
 #ifdef HAVE_SYS_PRCTL_H
@@ -213,5 +213,9 @@ extern char** environ;
 #define static_assert(condition, message)
 #endif
 #endif
+
+/* 80286: a read that would block fails with EWOULDBLOCK, which is not EAGAIN here */
+#undef EAGAIN
+#define EAGAIN EWOULDBLOCK
 
 #endif /* DROPBEAR_INCLUDES_H_ */

@@ -86,48 +86,17 @@ static int printpubfile(const char* filename, const char * comment, int create_p
 /* Print a help message */
 static void printhelp(char * progname) {
 
+	/* 80286: without #if inside the string.  The compiler does not join
+	 * strings across the line number that cpp writes after a long #if */
 	fprintf(stderr, "Usage: %s -t <type> -f <filename> [-s bits]\n"
 					"-t type	Type of key to generate. One of:\n"
-#if DROPBEAR_RSA
-					"		rsa\n"
-#endif
-#if DROPBEAR_DSS
-					"		dss\n"
-#endif
-#if DROPBEAR_ECDSA
-					"		ecdsa\n"
-#endif
-#if DROPBEAR_ED25519
 					"		ed25519\n"
-#endif
 					"-f filename    Use filename for the secret key.\n"
-					"               ~/.ssh/id_dropbear is recommended for client keys.\n"
-					"-s bits	Key size in bits, should be a multiple of 8 (optional)\n"
-#if DROPBEAR_DSS
-					"           DSS has a fixed size of 1024 bits\n"
-#endif
-#if DROPBEAR_ECDSA
-					"           ECDSA has sizes "
-#if DROPBEAR_ECC_256
-					"256 "
-#endif
-#if DROPBEAR_ECC_384
-					"384 "
-#endif
-#if DROPBEAR_ECC_521
-					"521 "
-#endif
-					"\n"
-#endif
-#if DROPBEAR_ED25519
+					"               ~/.ssh/id_dropbear is recommended for client keys.\n", progname);
+	fprintf(stderr, "-s bits	Key size in bits, should be a multiple of 8 (optional)\n"
 					"           Ed25519 has a fixed size of 256 bits\n"
-#endif
 					"-y		Just print the publickey and fingerprint for the\n		private key in <filename>.\n"
-					"-C		Specify the key comment (email).\n"
-#if DEBUG_TRACE
-					"-v		verbose\n"
-#endif
-					,progname);
+					"-C		Specify the key comment (email).\n");
 }
 
 /* fails fatally */
@@ -371,7 +340,7 @@ static void printpubkey(sign_key * key, int keytype, const char * comment, int c
 
 		/* open() to use O_EXCL, then use a FILE* for fprintf().
 		 * dprintf() is only posix2008 onwards */
-		pubkey_fd = open(filename_pub, O_RDWR | O_CREAT | O_NOFOLLOW | O_EXCL,S_IRUSR | S_IWUSR);
+		pubkey_fd = open(filename_pub, O_RDWR | O_CREAT | O_EXCL,S_IRUSR | S_IWUSR);
 		if (pubkey_fd >= 0) {
 			/* Convert the fd to a FILE*. The underlying FD is closed
 			 * by later fclose() */

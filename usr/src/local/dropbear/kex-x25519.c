@@ -14,7 +14,7 @@
 struct kex_curve25519_param *gen_kexcurve25519_param() {
     /* Per http://cr.yp.to/ecdh.html */
     struct kex_curve25519_param *param = m_malloc(sizeof(*param));
-    const unsigned char basepoint[32] = {9};
+    static const unsigned char basepoint[32] = {9};
 
     genrandom(param->priv, CURVE25519_LEN);
     dropbear_curve25519_scalarmult(param->pub, param->priv, basepoint);
@@ -30,7 +30,7 @@ void free_kexcurve25519_param(struct kex_curve25519_param *param) {
 /* out must be CURVE25519_LEN */
 void kexcurve25519_derive(const struct kex_curve25519_param *param, const buffer *buf_pub_them,
     unsigned char *out) {
-    char zeroes[CURVE25519_LEN] = {0};
+    static const char zeroes[CURVE25519_LEN] = {0};
     if (buf_pub_them->len != CURVE25519_LEN)
     {
         dropbear_exit("Bad curve25519");
@@ -56,7 +56,8 @@ void kexcurve25519_comb_key(const struct kex_curve25519_param *param, const buff
 
     kexcurve25519_derive(param, buf_pub_them, out);
 
-    m_mp_alloc_init_multi(&ses.dh_K, NULL);
+    /* 80286: NULL is an int */
+    m_mp_alloc_init_multi(&ses.dh_K, (mp_int *)NULL);
     bytes_to_mp(ses.dh_K, out, CURVE25519_LEN);
     m_burn(out, sizeof(out));
 

@@ -25,10 +25,10 @@
 /* Spec recommends after one hour or 1 gigabyte of data. One hour
  * is a bit too verbose, so we try 8 hours */
 #ifndef KEX_REKEY_TIMEOUT
-#define KEX_REKEY_TIMEOUT (3600 * 8)
+#define KEX_REKEY_TIMEOUT (3600L * 8)
 #endif
 #ifndef KEX_REKEY_DATA
-#define KEX_REKEY_DATA (1<<30) /* 2^30 == 1GB, this value must be < INT_MAX */
+#define KEX_REKEY_DATA (1L<<30) /* 2^30 == 1GB, this value must be < INT_MAX */
 #endif
 /* Close connections to clients which haven't authorised after AUTH_TIMEOUT */
 #ifndef AUTH_TIMEOUT
@@ -81,7 +81,7 @@
  * the clearenv() function */
 #define ENV_SIZE 100
 
-#define MAX_CMD_LEN 9000 /* max length of a command */
+#define MAX_CMD_LEN 2400 /* max length of a command */
 #define MAX_TERM_LEN 200 /* max length of TERM name */
 
 #define MAX_HOST_LEN 254 /* max hostname len for tcp fwding */
@@ -246,14 +246,14 @@
 /* From transport rfc */
 #define MIN_PACKET_LEN 16
 
-#define RECV_MAX_PACKET_LEN (MAX(35000, ((RECV_MAX_PAYLOAD_LEN)+100)))
+#define RECV_MAX_PACKET_LEN ((RECV_MAX_PAYLOAD_LEN)+100)
 
 /* for channel code */
 #define RECV_WINDOWEXTEND (opts.recv_window / 3) /* We send a "window extend" every
 								RECV_WINDOWEXTEND bytes */
-#define MAX_RECV_WINDOW (10*1024*1024) /* 10 MB should be enough */
+#define MAX_RECV_WINDOW 16384 /* 80286: a buffer of this size, in 16 bits */
 
-#define MAX_CHANNELS 1000 /* simple mem restriction, includes each tcp/x11
+#define MAX_CHANNELS 20 /* simple mem restriction, includes each tcp/x11
 							connection, so can't be _too_ small */
 
 #define MAX_STRING_LEN (MAX(MAX_CMD_LEN, 2400)) /* Sun SSH needs 2400 for algos,

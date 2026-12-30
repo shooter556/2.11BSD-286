@@ -1,0 +1,68 @@
+dropbear
+========
+
+dbclient is an SSH client: it logs in to another machine, or runs a
+command there, over an encrypted connection. ssh is a link to it.
+dropbearkey makes a key to log in with in place of a password. 2.11BSD
+has rlogin and telnet, which send everything as plain text.
+
+These are the client's files of Dropbear 2026.95, by Matt Johnston and
+others, with LICENSE. The server, scp, dropbearconvert, libtomcrypt,
+libtommath and configure are left out. Dropbear's manual pages use
+-mdoc's macros, which this system does not have, and describe much that
+is not here: dbclient.1 and dropbearkey.1 are this port's own.
+
+There is one algorithm of each kind: curve25519-sha256 for the key
+exchange, ssh-ed25519 for keys, and chacha20-poly1305@openssh.com for
+the connection (localoptions.h). They need no large integers, and have
+assembly for the 286. RSA and the exchange that resists a quantum
+computer would take much longer. OpenSSH has had all three on by default
+since 6.5, from 2014. There is no forwarding and no compression.
+
+bsd is this port's own:
+
+- crypt.c has the few functions of libtomcrypt that Dropbear calls, with
+  tomcrypt.h: SHA-256, HMAC, ChaCha20, Poly1305 and base64. Dropbear
+  keeps the shared secret in a number of libtommath's, which is only
+  stored, so tommath.h's mp_int is an array of 32 bytes.
+- x25519.c has X25519 and Ed25519, from pkg's ed25519.c, with the field's
+  arithmetic in fe.s. pkg only checks signatures. Here the arithmetic
+  handles secrets, so it has no jump and no index that depends on one.
+  comb.h is a table of multiples of the base point, all of which is read
+  at each step. sha512.c is pkg's.
+- cc20.s has ChaCha20's block and Poly1305's multiplication.
+- tty.c has tcgetattr and tcsetattr, over sgttyb, as far as the client
+  uses them.
+- misc.c has memmove, inet_aton, clock, and getrandom, which reads
+  /dev/urandom.
+
+config.h is this port's own, for what configure would have found here.
+default_options_guard.h is made from default_options.h, as Dropbear's
+Makefile makes it.
+
+The changes to Dropbear's own files, marked 80286 where the reason does
+not show, are for these:
+
+- An int has 16 bits. A number in a packet has 32, and a length that was
+  cut to its low 16 bits could pass a check that the whole length fails.
+  buf_getint gives 65535 for anything larger, which every check refuses.
+  What needs its 32 bits, such as a window or a packet's number, is read
+  with buf_getint32.
+- A buffer has at most 32767 bytes, so that a position and a length add
+  up in 16 bits. A packet has at most 8292 bytes. The SSH protocol asks
+  for 35000, but a server sends no more data at once than the client
+  says that it takes, and its other packets are short.
+- A read that would block fails with EWOULDBLOCK, which is not EAGAIN
+  here.
+- The compiler has no 64-bit integer, no initialized automatic arrays,
+  and does not join strings across a long #if.
+
+They are large-model programs, with a 12K stack.
+
+On a 25 MHz 286 in 86Box, a login takes 5 seconds with a password and 7
+with a key, and data goes at about 23K a second. On a 10 MHz 286, a
+login with a key takes 22 seconds.
+
+tests/network runs the client against an SSH server on the machine the
+tests run on (tests/network/sshd.py), which also does what a client must
+refuse.

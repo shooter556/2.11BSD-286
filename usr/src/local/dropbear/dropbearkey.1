@@ -1,0 +1,55 @@
+.\"	dropbearkey.1: the 286 port's own, for Dropbear 2026.95
+.\"
+.TH DROPBEARKEY 1 "December 30, 2026"
+.UC 4
+.SH NAME
+dropbearkey \- make a key for ssh
+.SH SYNOPSIS
+.B dropbearkey \-t ed25519 \-f
+.I file
+[
+.B \-C
+.I comment
+]
+.br
+.B dropbearkey \-y \-f
+.I file
+.SH DESCRIPTION
+.I Dropbearkey
+makes a key with which
+.IR ssh (1)
+logs in without a password.
+It writes the private key to
+.IR file ,
+which only you can read, and the public key to
+.IR file .pub,
+and prints the public key and its fingerprint.
+The comment is
+.IR user @ host
+unless
+.B \-C
+gives another.
+.PP
+With
+.BR \-y ,
+it prints the public key and the fingerprint of a private key it made
+before.
+.SH EXAMPLE
+To make a key, and put it on another machine:
+.PP
+.nf
+	mkdir ~/.ssh
+	chmod 700 ~/.ssh
+	dropbearkey -t ed25519 -f ~/.ssh/id_dropbear
+	ssh host 'cat >> .ssh/authorized_keys' < ~/.ssh/id_dropbear.pub
+.fi
+.SH SEE ALSO
+dbclient(1)
+.SH AUTHOR
+Matt Johnston.
+.SH BUGS
+A private key has no password of its own: whoever can read the file can
+use it.
+.PP
+The private key's file is in Dropbear's own format, which OpenSSH does
+not read.
