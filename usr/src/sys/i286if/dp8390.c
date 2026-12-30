@@ -103,6 +103,65 @@ dp_quiet(int port, int dcr)
 }
 
 /*
+ * Read the interrupt request registers of both 8259s.
+ */
+static u_int
+dp_irr()
+{
+	register u_int irr;
+
+	outb(0x20, 0x0a);
+	irr = inb(0x20);
+	outb(0xa0, 0x0a);
+	return (irr | inb(0xa0) << 8);
+}
+
+/*
+ * Which interrupt line does the card use?  request is the card's driver's
+ * routine that makes the card request an interrupt.  The card's line is
+ * the one set in the 8259s' request registers just then, and clear before
+ * and after.  The line is masked, since it has no handler yet, so the
+ * request stays pending.  The test runs twice, to be sure.
+ *
+ * An 8259 drops a request that was not serviced when the card drops its
+ * line.  QEMU's 8259 keeps the request until it is serviced.  So if the
+ * only line requested is still set at the end, it is taken for the card's
+ * at once: a second try could not see it change.
+ *
+ * Returns -1 if no single line is found.
+ */
+int
+dp_findirq(struct dp_softc *sc, void (*request)(struct dp_softc *sc))
+{
+	register int port = sc->ds_port;
+	u_int before, during, after, got = 0;
+	register int n, irq;
+
+	for (n = 0; n < 2; n++) {
+		before = dp_irr();
+		(*request)(sc);
+		during = dp_irr() & ~before & ~(1 << 2); /* 2 is the cascade */
+		outb(port + DP_IMR, 0);
+		outb(port + DP_ISR, 0xff);
+		dp_wait(port, 20);
+		after = dp_irr();
+		if (n == 0 && during && (during & (during - 1)) == 0 &&
+		    (during & after)) {
+			got = during;		/* an 8259 like QEMU's */
+			break;
+		}
+		during &= ~after;
+		if (during == 0 || (during & (during - 1)) ||
+		    (n > 0 && during != got))
+			return (-1);
+		got = during;
+	}
+	for (irq = 0; !(got & 1); irq++)
+		got >>= 1;
+	return (irq);
+}
+
+/*
  * Make a card that its driver has found, and whose interrupt request line
  * the driver has taken, an interface.  init and watch are the driver's
  * routines that call dp_init and dp_watch with the unit's softc.

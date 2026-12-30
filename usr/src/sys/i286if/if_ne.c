@@ -373,75 +373,27 @@ ne_fastok(struct dp_softc *sc, char ANYSPACE *pat, char ANYSPACE *got)
 }
 
 /*
- * Read the interrupt request registers of both 8259s.
- */
-static u_int
-ne_irr()
-{
-	register u_int irr;
-
-	outb(0x20, 0x0a);
-	irr = inb(0x20);
-	outb(0xa0, 0x0a);
-	return (irr | inb(0xa0) << 8);
-}
-
-/*
- * Which interrupt line does the card use?  The card is made to request
- * an interrupt: the end of a remote write of two bytes to its transmit
- * buffer raises one.  The card's line is the one set in the 8259s'
- * request registers just then, and clear before and after.  The line is
- * masked, since it has no handler yet, so the request stays pending.
- * (Other drivers make the card request with a remote read of no bytes,
- * which is done as soon as the read starts.  But an emulated card may only
- * pulse its line for that, which leaves no request behind.)  The test
- * runs twice, to be sure.
- *
- * An 8259 drops a request that was not serviced when the card drops its
- * line.  QEMU's 8259 keeps the request until it is serviced.  So if the
- * only line requested is still set at the end, it is taken for the card's
- * at once: a second try could not see it change.
- *
- * Returns -1 if no single line is found.  The controller is in the
+ * Make the card request an interrupt, for dp_findirq: the end of a remote
+ * write of two bytes to its transmit buffer raises one.  (Other drivers
+ * make the card request with a remote read of no bytes, which is done as
+ * soon as the read starts.  But an emulated card may only pulse its line
+ * for that, which leaves no request behind.)  The controller is in the
  * transfer mode neprobe chose.
  */
-static int
-ne_findirq(struct dp_softc *sc)
+static void
+ne_request(struct dp_softc *sc)
 {
 	register int port = sc->ds_port;
-	u_int before, during, after, got = 0;
-	register int n, irq;
 
-	for (n = 0; n < 2; n++) {
-		before = ne_irr();
-		outb(port + DP_IMR, ISR_RDC);
-		ne_rdma(port, sc->ds_tx << 8, 2, CR_RWRITE);
-		if (sc->ds_flags & NS_WORD)
-			outw(port + NE_DATA, 0);
-		else {
-			outb(port + NE_DATA, 0);
-			outb(port + NE_DATA, 0);
-		}
-		dp_wait(port, 20);
-		during = ne_irr() & ~before & ~(1 << 2); /* 2 is the cascade */
-		outb(port + DP_IMR, 0);
-		outb(port + DP_ISR, 0xff);
-		dp_wait(port, 20);
-		after = ne_irr();
-		if (n == 0 && during && (during & (during - 1)) == 0 &&
-		    (during & after)) {
-			got = during;		/* an 8259 like QEMU's */
-			break;
-		}
-		during &= ~after;
-		if (during == 0 || (during & (during - 1)) ||
-		    (n > 0 && during != got))
-			return (-1);
-		got = during;
+	outb(port + DP_IMR, ISR_RDC);
+	ne_rdma(port, sc->ds_tx << 8, 2, CR_RWRITE);
+	if (sc->ds_flags & NS_WORD)
+		outw(port + NE_DATA, 0);
+	else {
+		outb(port + NE_DATA, 0);
+		outb(port + NE_DATA, 0);
 	}
-	for (irq = 0; !(got & 1); irq++)
-		got >>= 1;
-	return (irq);
+	dp_wait(port, 20);
 }
 
 /*
@@ -518,7 +470,7 @@ neattach()
 			continue;
 		found = 0;
 		if ((irq = neirq[unit]) == 0) {
-			irq = ne_findirq(sc);
+			irq = dp_findirq(sc, ne_request);
 			found = irq >= 0;
 			if (!found)
 				irq = NE_IRQ;

@@ -38,6 +38,8 @@ struct	dp_softc {
 
 void	dp_wait(int port, int n);
 void	dp_quiet(int port, int dcr);
+int	dp_findirq(struct dp_softc *sc,
+	    void (*request)(struct dp_softc *sc));
 void	dp_attach(struct dp_softc *sc, char *name, int unit, int (*init)(),
 	    int (*watch)());
 void	dp_init(struct dp_softc *sc);
