@@ -52,6 +52,14 @@ standard error at once, so "User is" comes before the lines that
 precede it at a terminal.  Where it wraps a line it writes a carriage
 return, which irc strips.
 
+The ssh checks run ssh with an SSH server on the host (sshd.py).  They
+fetch a file first, whose packets give the kernel the randomness that
+/dev/urandom waits for.  ssh logs in with a key that dropbearkey made,
+and copies 40,000 bytes there and back, more than a channel's window.
+In ssh-refuse the server has another key than the one ssh keeps, signs
+wrongly, sends a packet with one bit changed, and sends a length that
+would be right if it were cut to 16 bits.
+
 The news check uses a news server on the host (nntpd.py), which the
 system reaches at 10.0.2.2.  The check adds the name newshost for it to
 /etc/hosts and to rn's server file, then restores /etc/hosts, so that
@@ -582,6 +590,46 @@ For details please see the file COPYING.
 
 *** 10.0.2.2: Connection refused
 1
+== ssh
+/usr/local/wget -q -O /dev/null http://10.0.2.2:8286/big.bin
+HOME=`pwd`; export HOME
+/usr/local/dropbearkey -t ed25519 -f key -C a-key > made 2>/dev/null; echo $?
+grep -c "^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5.* a-key" made
+ls -l key | awk '{ print $1 }'
+/usr/local/dropbearkey -y -f key | grep Fingerprint > f; grep Fingerprint made | cmp - f && echo print-same
+/usr/local/ssh -y -i key -p 8222 keyed@10.0.2.2 hello 2>err; echo $?; grep -c an-error-from-the-host err
+/usr/local/ssh -i key -p 8222 keyed@10.0.2.2 "status 3" </dev/null; echo $?
+dd if=/mnt/d/big.bin of=in bs=1000 count=40 2>/dev/null
+/usr/local/ssh -i key -p 8222 keyed@10.0.2.2 cat < in > out; cmp in out && echo copy-same
+--
+0
+1
+-rw-------
+print-same
+hello-from-the-host
+0
+1
+3
+copy-same
+== ssh-refuse
+/usr/local/wget -q -O /dev/null http://10.0.2.2:8286/big.bin
+HOME=`pwd`; export HOME
+/usr/local/dropbearkey -t ed25519 -f key > /dev/null 2>&1
+/usr/local/ssh -y -i key -p 8222 keyed@10.0.2.2 hello 2>/dev/null
+for p in 8223 8224 8225 8226; do
+/usr/local/ssh -i key -p $p keyed@10.0.2.2 hello </dev/null >out 2>&1; echo $p $?
+egrep 'exited: .|mismatch' out | sed 's/.*exited: //'
+done
+--
+hello-from-the-host
+8223 1
+ssh-ed25519 host key mismatch for 10.0.2.2 !
+8224 1
+Bad hostkey signature
+8225 1
+Error decrypting
+8226 1
+Integrity error (bad packet size 65535)
 == nc
 (echo from-listener | nc -l -p 4000 > out &)
 sleep 2; echo from-caller | nc -w 3 localhost 4000; sleep 1; cat out

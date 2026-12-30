@@ -385,7 +385,12 @@ above cover the rest.
   host. `tinyirc` talks to an IRC server on the host
   (`tests/network/ircd.py`), which sends it lines that are too long, cut
   short or full of control characters, refuses a nick, and drops the
-  connection. Mail is sent, read, received by SMTP and fetched by POP3.
+  connection. `ssh` logs in to an SSH server on the host
+  (`tests/network/sshd.py`) with a key that `dropbearkey` made, and copies a
+  file there and back. It must refuse a server whose key has changed or
+  whose signature is wrong, and a packet that was altered or whose length
+  only looks right in 16 bits. Mail is sent, read, received by SMTP and
+  fetched by POP3.
 
   Then root reads the news with `rn`, and uses `rlogin` with and without a
   password. Root also uses `talk` to talk to a user whom the host has logged
@@ -625,7 +630,8 @@ above cover the rest.
 ## Not done, or not tested
 
 - The only large-model programs are `window`, `make`, `gzip`, `wget`,
-  `pkg`, `sudo`, `visudo` and `c2l`, the large-model build of `c2`. A
+  `pkg`, `sudo`, `visudo`, `dbclient`, `dropbearkey` and `c2l`, the
+  large-model build of `c2`. A
   program moved to the large model needs checking first
   (`tools/lmlint.py`), and so does each library it uses except the C
   library, which has been checked. A program that

@@ -14,6 +14,7 @@
 # - wget, from a web server on the host (httpd.py), from ftpd, following
 #   links, and with an https URL through a proxy there;
 # - tinyirc -dumb, with an IRC server on the host (ircd.py);
+# - ssh and dropbearkey, with an SSH server on the host (sshd.py);
 # - nc, whois and traceroute;
 # - the daemons that keep the network informed (rwhod, timed, ntpd and
 #   routed), with the programs that query them;
@@ -141,6 +142,7 @@ ESC=$(printf '\033')
 # A web server for wget, at 10.0.2.2 port 8286 (httpd.py).
 # An NTP server for ntp, at 10.0.2.2 (ntpd.py).
 # An IRC server for tinyirc, at 10.0.2.2 port 8667 (ircd.py).
+# An SSH server for ssh, at 10.0.2.2 ports 8222 to 8226 (sshd.py).
 rm -f posted commands requests irc
 python3 -I "$top/tests/network/nntpd.py" "$out" &
 nntpd=$!
@@ -150,7 +152,9 @@ python3 -I "$top/tests/network/ntpd.py" &
 ntpd=$!
 python3 -I "$top/tests/network/ircd.py" "$out" &
 ircd=$!
-trap 'kill $nntpd $httpd $ntpd $ircd 2>/dev/null' EXIT
+python3 -I "$top/tests/network/sshd.py" &
+sshd=$!
+trap 'kill $nntpd $httpd $ntpd $ircd $sshd 2>/dev/null' EXIT
 # The steps: log in and run the checks, then the steps that need a
 # terminal, then stop.  With ONLY set, only the checks it names run
 # (tests/harness/checks.py), and then the system stops.
