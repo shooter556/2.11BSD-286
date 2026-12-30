@@ -60,6 +60,14 @@ In ssh-refuse the server has another key than the one ssh keeps, signs
 wrongly, sends a packet with one bit changed, and sends a length that
 would be right if it were cut to 16 bits.
 
+The sshd checks run ssh with the system's own server, dropbear, on port
+2222, and then with the one that inetd starts for the ssh line of
+/etc/inetd.conf.  A pipe whose reader starts late must get all of a file
+larger than the pipe, from both programs.  In sshd-refuse three users
+have the key in their lists.  One's account has expired, and one's list
+can be written by others: only the third may log in, and not while
+/etc/nologin is there.  A password is typed at a terminal, in run.sh.
+
 The news check uses a news server on the host (nntpd.py), which the
 system reaches at 10.0.2.2.  The check adds the name newshost for it to
 /etc/hosts and to rn's server file, then restores /etc/hosts, so that
@@ -260,7 +268,7 @@ END
 echo
 cmp get /etc/services && echo get; cmp put /etc/motd && echo put; cmp big /etc/termcap && echo big
 --
-tftp> Received 1737 bytes
+tftp> Received 1750 bytes
 tftp> Sent 27 bytes
 tftp> tftp> Received 145959 bytes
 tftp> Error code 2: Access violation
@@ -318,7 +326,7 @@ rm /home/guest/ft3
 250 CWD command successful.
 350 File exists, ready for destination name
 250 RNTO command successful.
-213 1669
+213 1681
 550 nosuch: No such file or directory.
 200 Type set to A.
 227 Entering Passive Mode
@@ -630,6 +638,61 @@ Bad hostkey signature
 Error decrypting
 8226 1
 Integrity error (bad packet size 65535)
+== sshd
+/usr/local/wget -q -O /dev/null http://10.0.2.2:8286/big.bin
+HOME=`pwd`; export HOME
+/usr/local/dropbearkey -t ed25519 -f key > made 2>/dev/null
+mkdir /home/guest/.ssh; grep "^ssh-" made > /home/guest/.ssh/authorized_keys
+chown -R guest /home/guest/.ssh; chmod 700 /home/guest/.ssh
+/usr/local/dropbear -R -r `pwd`/hostkey -p 2222 -P `pwd`/pid 2>/dev/null
+S="/usr/local/ssh -i key -p 2222 guest@localhost"
+/usr/local/ssh -y -i key -p 2222 guest@localhost 'whoami; pwd; exit 3' 2>/dev/null </dev/null; echo $?
+dd if=/mnt/d/big.bin of=in bs=1000 count=30 2>/dev/null
+$S 'cat > sshd.f; cat sshd.f' < in | (sleep 5; cat > out); cmp in out && echo copy-same
+$S '(sleep 5; cat) | cmp - sshd.f && echo pipe-same; rm sshd.f' < in
+$S 'echo to-the-errors >&2; kill -9 $$' </dev/null 2>&1 | grep -c '^to-the-errors'
+kill `cat pid`
+cp /etc/inetd.conf inetd.conf; grep '^#ssh' /etc/inetd.conf | sed 's/^#//' >> /etc/inetd.conf
+kill -1 `ps ax | awk '/ [^ ]*inetd *$/ { print $1; exit }'`; sleep 2
+/usr/local/ssh -y -i key guest@localhost 'echo by-inetd' </dev/null 2>/dev/null; echo $?
+cp inetd.conf /etc/inetd.conf; kill -1 `ps ax | awk '/ [^ ]*inetd *$/ { print $1; exit }'`
+rm -r /home/guest/.ssh /etc/dropbear_host_key
+--
+guest
+/home/guest
+3
+copy-same
+pipe-same
+1
+by-inetd
+0
+== sshd-refuse
+/usr/local/wget -q -O /dev/null http://10.0.2.2:8286/big.bin
+HOME=`pwd`; export HOME
+/usr/local/dropbearkey -t ed25519 -f key 2>/dev/null | grep "^ssh-" > list
+/usr/local/dropbear -R -s -r `pwd`/hostkey -p 2222 -P `pwd`/pid 2>/dev/null
+cp /etc/master.passwd m
+n=900; for u in sshok:0 sshold:86400 sshopen:0; do
+set `echo $u | tr : ' '`; mkdir $1 $1/.ssh; cp list $1/.ssh/authorized_keys
+chpass -a "$1:*:$n:31::0:$2:$1:`pwd`/$1:/bin/sh"; sleep 5
+chown -R $1 $1; chmod 700 $1/.ssh; n=`expr $n + 1`
+done
+chmod 777 sshopen/.ssh; chmod 755 .
+cat > try <<'!'
+/usr/local/ssh -y -i key -p 2222 $1@localhost 'echo in-as `whoami`' </dev/null 2>/dev/null; echo $1 $?
+!
+for u in sshok sshold sshopen nobodyx; do sh try $u; done
+echo closed > /etc/nologin; sh try sshok; rm /etc/nologin
+kill `cat pid`
+cp m /etc/ptmp; cd /etc; mkpasswd -p ptmp; mv ptmp.dir passwd.dir
+mv ptmp.pag passwd.pag; mv ptmp.orig passwd; mv ptmp master.passwd
+--
+in-as sshok
+sshok 0
+sshold 1
+sshopen 1
+nobodyx 1
+sshok 1
 == nc
 (echo from-listener | nc -l -p 4000 > out &)
 sleep 2; echo from-caller | nc -w 3 localhost 4000; sleep 1; cat out

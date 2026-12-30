@@ -389,8 +389,11 @@ above cover the rest.
   (`tests/network/sshd.py`) with a key that `dropbearkey` made, and copies a
   file there and back. It must refuse a server whose key has changed or
   whose signature is wrong, and a packet that was altered or whose length
-  only looks right in 16 bits. Mail is sent, read, received by SMTP and
-  fetched by POP3.
+  only looks right in 16 bits. `ssh` also logs in to the system's own
+  server, `dropbear`, alone and started by `inetd`, with a key and with a
+  password. It must refuse a user whose account has expired or whose list of
+  keys others can write, and everyone but root while `/etc/nologin` exists.
+  Mail is sent, read, received by SMTP and fetched by POP3.
 
   Then root reads the news with `rn`, and uses `rlogin` with and without a
   password. Root also uses `talk` to talk to a user whom the host has logged
@@ -630,8 +633,8 @@ above cover the rest.
 ## Not done, or not tested
 
 - The only large-model programs are `window`, `make`, `gzip`, `wget`,
-  `pkg`, `sudo`, `visudo`, `dbclient`, `dropbearkey` and `c2l`, the
-  large-model build of `c2`. A
+  `pkg`, `sudo`, `visudo`, `dbclient`, `dropbear`, `dropbearkey` and
+  `c2l`, the large-model build of `c2`. A
   program moved to the large model needs checking first
   (`tools/lmlint.py`), and so does each library it uses except the C
   library, which has been checked. A program that

@@ -14,7 +14,8 @@
 # - wget, from a web server on the host (httpd.py), from ftpd, following
 #   links, and with an https URL through a proxy there;
 # - tinyirc -dumb, with an IRC server on the host (ircd.py);
-# - ssh and dropbearkey, with an SSH server on the host (sshd.py);
+# - ssh and dropbearkey, with an SSH server on the host (sshd.py), and
+#   ssh with the system's own server, dropbear;
 # - nc, whois and traceroute;
 # - the daemons that keep the network informed (rwhod, timed, ntpd and
 #   routed), with the programs that query them;
@@ -43,6 +44,8 @@
 #   channels, and a connection that the server drops;
 # - rlogin as a user with a password, and as one /etc/hosts.equiv lets
 #   in without one, one inside the other, and rlogin's escape;
+# - ssh to the system's own server with a password, whose shell's exit
+#   status ssh must give;
 # - biff and comsat, which tell the user logged in from the host with
 #   telnet that mail has come;
 # - talk between root on the serial port and that user, whom tcpd let
@@ -201,7 +204,12 @@ else
     --type "Closing Link" 'rlogin localhost -l guest' \
     --type "$ " 'who am i; echo "rl""-in" $TERM `tty`' \
     --type "rl-in" "${CTRLD}" \
-    --type "# " 'rm /home/guest/.rhosts; rlogin localhost -l guest' \
+    --type "# " '/usr/local/dropbear -R -p 2222; ssh -y -p 2222 guest@localhost' \
+    --type "password: " 'Gu3st-pw' \
+    --type "$ " 'echo "ssh""-in" `whoami` `tty`; sh -c "exit 4"' \
+    --type "ssh-in" "${CTRLD}" \
+    --type "# " 'echo "ssh""-gave" $?; kill `cat /var/run/dropbear.pid`' \
+    --type "ssh-gave" 'rm /home/guest/.rhosts; rlogin localhost -l guest' \
     --type "Password:" 'Gu3st-pw' \
     --type "Last login" 'echo "rl""-pw"; rsh localhost echo "rsh""-equiv"' \
     --type "rsh-equiv" 'rlogin localhost' \
@@ -249,7 +257,8 @@ fi
 # prompt on the same line.  So rl-pw and rl-two are searched for
 # anywhere in a line, not only at its start.  The quotes inside the
 # typed commands stop the echoed command from matching.
-for want in "^rl-in vt100 /dev/ttyp0" "pc286.guest  *ttyp0 .*(localhost)" \
+for want in "^rl-in vt100 /dev/ttyp0" "ssh-in guest /dev/ttyp0" "ssh-gave 4" \
+    "pc286.guest  *ttyp0 .*(localhost)" \
     "Connection closed\." "rl-pw" "^rsh-equiv" "rl-two /dev/ttyp1" \
     "^Closed connection." "Waiting for your party to respond" \
     "Connection established" "hello-from-guest" "^after-talk" \
