@@ -646,6 +646,19 @@ void setnonblocking(int fd) {
 		dropbear_exit("Couldn't set nonblocking");
 	}
 
+	/* 80286: a pipe that is written without blocking takes all or nothing of
+	 * a write, while select says that it has room.  A write of more than is
+	 * free would be tried for ever.  A pipe that has room, by select, takes
+	 * up to 4096 bytes without blocking, so it is left as it is and
+	 * writechannel_writev writes no more than that. */
+	if ((fl & O_ACCMODE) == O_WRONLY) {
+		struct stat st;
+		if (lseek(fd, 0L, SEEK_CUR) == -1 && errno == ESPIPE
+			&& fstat(fd, &st) == 0 && S_ISREG(st.st_mode)) {
+			return;
+		}
+	}
+
 	if (fcntl(fd, F_SETFL, fl | O_NONBLOCK) == -1) {
 		if (errno == ENODEV) {
 			/* Some devices (like /dev/null redirected in)

@@ -486,6 +486,26 @@ static int writechannel_writev(struct Channel* channel, int fd, circbuffer *cbuf
 		*morelen = 0;
 	}
 
+	/* 80286: a pipe is written with blocking (see setnonblocking) */
+	{
+		unsigned int left = 4096;
+		int i;
+		struct timeval tv;
+		fd_set fds;
+
+		for (i = 0; i < io_count; i++) {
+			iov[i].iov_len = MIN((unsigned int)iov[i].iov_len, left);
+			left -= iov[i].iov_len;
+		}
+		tv.tv_sec = 0;
+		tv.tv_usec = 0;
+		DROPBEAR_FD_ZERO(&fds);
+		dropbear_fd_set(fd, &fds);
+		if (morelen && select(fd + 1, NULL, &fds, NULL, &tv) != 1) {
+			return DROPBEAR_SUCCESS;
+		}
+	}
+
 	written = writev(fd, iov, io_count);
 
 	if (written < 0) {

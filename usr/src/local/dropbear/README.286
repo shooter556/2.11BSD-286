@@ -56,6 +56,10 @@ not show, are for these:
   here.
 - The compiler has no 64-bit integer, no initialized automatic arrays,
   and does not join strings across a long #if.
+- A write to a pipe that is not to block writes everything or nothing.
+  select says that a pipe takes more when it has less than 4096 bytes,
+  and a larger write would then fail for ever. So a pipe that is written
+  to is left blocking, is asked first, and is given at most 4096 bytes.
 
 They are large-model programs, with a 12K stack.
 
